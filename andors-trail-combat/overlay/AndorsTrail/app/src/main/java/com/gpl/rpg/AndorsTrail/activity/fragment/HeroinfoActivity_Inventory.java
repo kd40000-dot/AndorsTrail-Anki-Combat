@@ -29,6 +29,7 @@ import com.gpl.rpg.AndorsTrail.activity.ItemInfoActivity;
 import com.gpl.rpg.AndorsTrail.context.ControllerContext;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
 import com.gpl.rpg.AndorsTrail.controller.ItemController;
+import com.gpl.rpg.AndorsTrail.controller.VampirismController;
 import com.gpl.rpg.AndorsTrail.model.actor.Player;
 import com.gpl.rpg.AndorsTrail.model.item.Inventory;
 import com.gpl.rpg.AndorsTrail.model.item.ItemContainer;
@@ -298,6 +299,12 @@ public final class HeroinfoActivity_Inventory extends Fragment implements Custom
 			menu.findItem(R.id.inv_menu_use).setVisible(true);
 			menu.findItem(R.id.inv_menu_assign).setVisible(true);
 		}
+		// Feed is a separate action from normal Use and appears only with enough
+		// raw meat in a vampire's inventory. One tap consumes all six pieces.
+		if (VampirismController.isVampire(player)
+				&& VampirismController.RAW_MEAT_ITEM.equals(type.id)
+				&& player.inventory.getItemQuantity(type.id) >= VampirismController.RAW_MEAT_FEED_COST)
+			menu.findItem(R.id.inv_menu_vampire_feed).setVisible(true);
 		if (type.isEquippable()) {
 			menu.findItem(R.id.inv_menu_equip).setVisible(true);
 			if (type.isOffhandCapableWeapon()) menu.findItem(R.id.inv_menu_equip_offhand).setVisible(true);
@@ -361,6 +368,8 @@ public final class HeroinfoActivity_Inventory extends Fragment implements Custom
 			} else if (itemType.category.inventorySlot == Inventory.WearSlot.leftring) {
 				controllers.itemController.equipItem(itemType, Inventory.WearSlot.rightring);
 			}
+		} else if (id == R.id.inv_menu_vampire_feed) {
+			controllers.itemController.feedVampireRawMeat(itemType);
 		} else if (id == R.id.inv_menu_use) {
 			controllers.itemController.useItem(itemType);
 		} else if (id == R.id.inv_menu_assign) {
