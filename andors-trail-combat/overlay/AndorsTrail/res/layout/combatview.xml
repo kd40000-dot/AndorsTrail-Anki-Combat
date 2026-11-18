@@ -159,6 +159,58 @@
                 android:layout_toLeftOf="@id/combatview_monsterconditions_button"
                 android:layout_toRightOf="@id/combatview_autoattack" />
         </RelativeLayout>
+
+        <!-- Vampire controls live outside both the actionbar and Anki quiz,
+             so powers can be chosen BEFORE answering a card. -->
+        <LinearLayout
+            android:id="@+id/combatview_vampire_bar"
+            style="@style/AndorsTrail_Style_StdFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/combatview_monsterbar"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/combatview_vampire_blood"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="Blood 0/100"
+                android:textColor="?attr/ui_theme_dialogue_light_color"
+                android:textStyle="bold"
+                android:textSize="12sp"/>
+
+            <Button
+                android:id="@+id/combatview_vampire_bite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp"
+                android:text="Bite"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:contentDescription="Vampiric Bite: next authorized attack heals one HP and earns blood power on hit"/>
+
+            <Button
+                android:id="@+id/combatview_vampire_guard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp"
+                android:text="Guard"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:contentDescription="Blood Guard: 25 Blood Power and normal item action cost"/>
+        </LinearLayout>
     </RelativeLayout>
 
     <RelativeLayout
