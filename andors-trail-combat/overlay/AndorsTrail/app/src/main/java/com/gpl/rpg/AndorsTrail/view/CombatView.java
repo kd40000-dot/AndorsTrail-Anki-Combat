@@ -1315,7 +1315,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		if (currentMonster != null && currentMonster == selectedMonster) return;
 
 		attackMoveButton.setEnabled(true);
-		monsterBar.setVisibility(View.INVISIBLE);
+		// GONE, not INVISIBLE: invisible enemy bar previously reserved a full
+		// unused row between the combat bar and the vampire Blood controls.
+		monsterBar.setVisibility(View.GONE);
 		currentMonster = null;
 		if (selectedMonster != null) {
 			monsterBar.setVisibility(View.VISIBLE);
