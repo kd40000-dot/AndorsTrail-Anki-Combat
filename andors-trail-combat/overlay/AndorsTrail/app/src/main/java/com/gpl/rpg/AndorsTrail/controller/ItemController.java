@@ -93,31 +93,48 @@ public final class ItemController {
 		controllers.actorStatsController.removeConditionsFromUnequippedItem(player, removedItemType);
 	}
 
+	/** Base-game item use always consumes exactly one item. */
 	public void useItem(ItemType type) {
 		if (type == null || !type.isUsable()) return;
 		final Player player = world.model.player;
-		final boolean meatFeeding = VampirismController.isVampire(player)
-				&& VampirismController.RAW_MEAT_ITEM.equals(type.id);
-		final int quantityToConsume = meatFeeding ? VampirismController.RAW_MEAT_FEED_COST : 1;
-		// Check the meat requirement before charging base-game item-use AP.
-		if (meatFeeding && player.inventory.getItemQuantity(type.id) < quantityToConsume) {
-			world.model.combatLog.append("Vampire feeding requires six raw Meat items.");
-			return;
-		}
 		if (world.model.uiSelections.isInCombat) {
 			boolean changed = controllers.actorStatsController.useAPs(player, player.getUseItemCost());
 			if (!changed) return;
 		}
-
-		if (!player.inventory.removeItem(type.id, quantityToConsume)) return;
+		if (!player.inventory.removeItem(type.id, 1)) return;
 
 		world.model.combatLog.append(controllers.getResources().getString(R.string.inventory_item_used, type.getName(player)));
 		controllers.actorStatsController.applyUseEffect(player, null, type.effects_use);
-		if (meatFeeding) VampirismController.feedOnRawMeat(controllers, world);
 		world.model.statistics.addItemUsage(type);
 		if (world.model.uiSelections.isInCombat && !controllers.combatController.playerHasApLeft()) {
 			controllers.combatController.endPlayerTurn();
 		}
+	}
+
+	/** A separate inventory action: feed on six raw Meat in one transaction.
+	 * Use still eats exactly one. Do not charge AP or consume partial stacks if
+	 * the character cannot currently feed. */
+	public void feedVampireRawMeat(ItemType type) {
+		if (type == null || !type.isUsable()
+				|| !VampirismController.RAW_MEAT_ITEM.equals(type.id)) return;
+		final Player player = world.model.player;
+		if (!VampirismController.isVampire(player)) return;
+		final int required = VampirismController.RAW_MEAT_FEED_COST;
+		if (player.inventory.getItemQuantity(type.id) < required) {
+			world.model.combatLog.append("You need six raw Meat to feed.");
+			return;
+		}
+		if (world.model.uiSelections.isInCombat
+				&& !controllers.actorStatsController.useAPs(player, player.getUseItemCost())) return;
+		if (!player.inventory.removeItem(type.id, required)) return;
+
+		// Preserve the standard meat food effect (including its poisoning risk)
+		// once for the bundle, while drinking enough blood to satisfy hunger.
+		controllers.actorStatsController.applyUseEffect(player, null, type.effects_use);
+		VampirismController.feedOnRawMeat(controllers, world);
+		world.model.statistics.addItemUsage(type);
+		if (world.model.uiSelections.isInCombat && !controllers.combatController.playerHasApLeft())
+			controllers.combatController.endPlayerTurn();
 	}
 
 	public void playerSteppedOnLootBag(Loot loot) {
