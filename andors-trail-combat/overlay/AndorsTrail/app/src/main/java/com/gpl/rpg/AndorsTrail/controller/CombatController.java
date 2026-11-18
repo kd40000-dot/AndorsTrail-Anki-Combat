@@ -120,8 +120,10 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		if (ankiAuthorizedMode == 0) ankiAuthorizedMode = -1;
 		VampirismController.activateBloodGuard(controllers, world);
 		playerActionCompleted();
-		if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn)
+		if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn) {
 			continueMomentumOrRequestCard();
+			if (!ankiMomentumNeedsCard()) scheduleAutoAttack();
+		}
 	}
 
 	// Opt-in auto attack is a normal combat action, never an Anki bypass.
