@@ -44,6 +44,9 @@ jobs:
           cp -a stable-integration/andors-trail-combat/overlay/. andors-upstream/
           # Apply only the three tightly-scoped tracked-pause fixes from this repo.
           BASE=andors-trail-combat/overlay/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
+          # Keep hunger debuffs but never apply per-turn starvation HP damage.
+          cp "$BASE/controller/VampirismController.java" andors-upstream/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail/controller/VampirismController.java
+          ! grep -q 'removeActorHealth(player, 1)' andors-upstream/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail/controller/VampirismController.java
           DEST=andors-upstream/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
           # Keep Dialogs.java paired with the pinned integration MainActivity.
           cp "$BASE/activity/MainActivity.java" "$DEST/activity/MainActivity.java"
