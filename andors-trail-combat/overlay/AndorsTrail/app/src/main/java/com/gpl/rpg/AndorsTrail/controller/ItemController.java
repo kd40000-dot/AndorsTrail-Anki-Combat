@@ -94,17 +94,26 @@ public final class ItemController {
 	}
 
 	public void useItem(ItemType type) {
-		if (!type.isUsable()) return;
+		if (type == null || !type.isUsable()) return;
 		final Player player = world.model.player;
+		final boolean meatFeeding = VampirismController.isVampire(player)
+				&& VampirismController.RAW_MEAT_ITEM.equals(type.id);
+		final int quantityToConsume = meatFeeding ? VampirismController.RAW_MEAT_FEED_COST : 1;
+		// Check the meat requirement before charging base-game item-use AP.
+		if (meatFeeding && player.inventory.getItemQuantity(type.id) < quantityToConsume) {
+			world.model.combatLog.append("Vampire feeding requires six raw Meat items.");
+			return;
+		}
 		if (world.model.uiSelections.isInCombat) {
 			boolean changed = controllers.actorStatsController.useAPs(player, player.getUseItemCost());
 			if (!changed) return;
 		}
 
-		if (!player.inventory.removeItem(type.id, 1)) return;
+		if (!player.inventory.removeItem(type.id, quantityToConsume)) return;
 
 		world.model.combatLog.append(controllers.getResources().getString(R.string.inventory_item_used, type.getName(player)));
 		controllers.actorStatsController.applyUseEffect(player, null, type.effects_use);
+		if (meatFeeding) VampirismController.feedOnRawMeat(controllers, world);
 		world.model.statistics.addItemUsage(type);
 		if (world.model.uiSelections.isInCombat && !controllers.combatController.playerHasApLeft()) {
 			controllers.combatController.endPlayerTurn();
