@@ -56,6 +56,74 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	private int ankiMomentumCorrectStreak = 0;
 	private int ankiAuthorizedMode = -1;
 	private Monster ankiAuthorizedEnemy = null;
+	// Vampire actions are selected before the Anki question, then resolved only
+	// after the ordinary review authorizes the action.
+	public static final int VAMPIRE_ACTION_NONE = 0;
+	public static final int VAMPIRE_ACTION_BITE = 1;
+	public static final int VAMPIRE_ACTION_GUARD = 2;
+	private int pendingVampireAction = VAMPIRE_ACTION_NONE;
+	public int getPendingVampireAction() { return pendingVampireAction; }
+
+	public boolean prepareVampireAction(int action) {
+		if (!world.model.uiSelections.isInCombat
+				|| !world.model.uiSelections.isPlayersCombatTurn || fleeingWithoutAnki
+				|| !VampirismController.isVampire(world.model.player)) return false;
+		if (action != VAMPIRE_ACTION_BITE && action != VAMPIRE_ACTION_GUARD) return false;
+		if (pendingVampireAction == action) {
+			pendingVampireAction = VAMPIRE_ACTION_NONE;
+			return true; // Tap again to disarm, without affecting the card.
+		}
+		if (action == VAMPIRE_ACTION_GUARD) {
+			if (VampirismController.hasBloodGuard(world.model.player)) {
+				world.model.combatLog.append("Blood Guard is already active.");
+				return false;
+			}
+			if (VampirismController.getBloodPower(world) < VampirismController.BLOOD_GUARD_COST) {
+				world.model.combatLog.append("Blood Guard requires 25 Blood Power.");
+				return false;
+			}
+			if (!world.model.player.hasAPs(world.model.player.getUseItemCost())) return false;
+		} else {
+			if (world.model.uiSelections.selectedMonster == null) {
+				Monster adjacent = getAdjacentAggressiveMonster();
+				if (adjacent != null) setCombatSelection(adjacent);
+			}
+			if (!VampirismController.isFeedable(world.model.uiSelections.selectedMonster)) {
+				world.model.combatLog.append("Vampiric Bite requires adjacent living prey.");
+				return false;
+			}
+			if (!world.model.player.hasAPs(world.model.player.getAttackCost())) return false;
+		}
+		pendingVampireAction = action;
+		// The current unresolved question, if present, now authorizes this action.
+		// Never submit a card, consume AP or trigger an ability just by selecting it.
+		if (ankiCombatSession.phase != AnkiCombatSession.Phase.IDLE || ankiQuizGateActive) return true;
+		if (hasAnkiMomentumAttack()) {
+			if (action == VAMPIRE_ACTION_GUARD) executeVampireGuard();
+			else executePlayerAttack();
+		} else {
+			combatTurnListeners.onNewPlayerTurn();
+		}
+		return true;
+	}
+
+	private void executeVampireGuard() {
+		if (pendingVampireAction != VAMPIRE_ACTION_GUARD
+				|| !hasAnkiMomentumAttack()) return;
+		if (VampirismController.getBloodPower(world) < VampirismController.BLOOD_GUARD_COST
+				|| VampirismController.hasBloodGuard(world.model.player)) {
+			pendingVampireAction = VAMPIRE_ACTION_NONE;
+			return;
+		}
+		if (!useAPs(world.model.player.getUseItemCost())) return;
+		pendingVampireAction = VAMPIRE_ACTION_NONE;
+		if (ankiAuthorizedMode == 0) ankiAuthorizedMode = -1;
+		VampirismController.activateBloodGuard(controllers, world);
+		playerActionCompleted();
+		if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn)
+			continueMomentumOrRequestCard();
+	}
+
 	// Opt-in auto attack is a normal combat action, never an Anki bypass.
 	private boolean autoAttackEnabled = false;
 	private final Handler autoAttackHandler = new Handler();
@@ -280,6 +348,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		exitCombat(pickupLootBags, false);
 	}
 	public void exitCombat(boolean pickupLootBags, boolean canceledCombat) {
+		pendingVampireAction = VAMPIRE_ACTION_NONE;
 		// Stop queued attacks for this encounter, not the saved toggle.
 		autoAttackHandler.removeCallbacks(autoAttackStep);
 		fleeingWithoutAnki = false;
@@ -461,6 +530,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	}
 
 	public void skipAnkiQuizTurn() {
+		pendingVampireAction = VAMPIRE_ACTION_NONE;
 		if (!world.model.uiSelections.isPlayersCombatTurn) return;
 		ankiQuizGateActive = false;
         if (!useAPs(world.model.player.getAttackCost())) {
@@ -484,6 +554,10 @@ public final class CombatController implements VisualEffectCompletedCallback {
 			return;
 		}
 
+		if (pendingVampireAction == VAMPIRE_ACTION_GUARD) {
+			executeVampireGuard();
+			return;
+		}
 		if (!world.model.player.hasAPs(world.model.player.getAttackCost())) {
 			// If another action consumed AP unexpectedly, resolve the turn instead of leaving
 			// the player with a cleared quiz and an unusable attack.
@@ -522,6 +596,9 @@ public final class CombatController implements VisualEffectCompletedCallback {
 			quizAttackEndsTurn = false;
 			return;
 		}
+		// Action is locked in only after successful AP payment.
+		final boolean vampireBite = pendingVampireAction == VAMPIRE_ACTION_BITE;
+		pendingVampireAction = VAMPIRE_ACTION_NONE;
 		if (ankiAuthorizedMode == 0) ankiAuthorizedMode = -1;
 		final Monster target = world.model.uiSelections.selectedMonster;
 		final Coord attackPosition = world.model.uiSelections.selectedPosition;
@@ -530,6 +607,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		this.lastAttackResult = attack;
 
 		if (attack.isHit) {
+			if (vampireBite) VampirismController.onSuccessfulBite(controllers, world, target);
 			combatActionListeners.onPlayerAttackSuccess(target, attack);
 
 			if (attack.targetDied) {
@@ -1036,6 +1114,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	}
 
 	public void startFlee() {
+		pendingVampireAction = VAMPIRE_ACTION_NONE;
 		// Flee pauses auto attacks without disabling the user's preference.
 		autoAttackHandler.removeCallbacks(autoAttackStep);
 		// Always cancel an unresolved quiz (including a card currently loading),
