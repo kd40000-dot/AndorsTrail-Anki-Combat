@@ -1521,7 +1521,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		}
         // Pausing only prevents automatic card/attack chaining. The player
         // keeps their remaining AP and may manually attack, heal or flee.
-        if (momentumPausedForHealth()) {
+        if (momentumPausedForHealth()
+                && controllers.combatController.getPendingVampireAction()
+                        == CombatController.VAMPIRE_ACTION_NONE) {
             controllers.combatController.setAnkiQuizGateActive(false);
             ankiQuiz.setVisibility(View.GONE);
             ankiFlee.setVisibility(View.GONE);
