@@ -51,6 +51,11 @@ jobs:
           cp "$BASE/controller/CombatController.java" "$DEST/controller/CombatController.java"
           cp "$BASE/controller/VampirismController.java" "$DEST/controller/VampirismController.java"
           cp "$BASE/controller/ItemController.java" "$DEST/controller/ItemController.java"
+          cp "$BASE/activity/fragment/HeroinfoActivity_Inventory.java" "$DEST/activity/fragment/HeroinfoActivity_Inventory.java"
+          cp andors-trail-combat/overlay/AndorsTrail/res/menu/inventoryitem.xml andors-upstream/AndorsTrail/res/menu/inventoryitem.xml
+          grep -q 'inv_menu_vampire_feed' andors-upstream/AndorsTrail/res/menu/inventoryitem.xml
+          grep -q 'feedVampireRawMeat' "$DEST/activity/fragment/HeroinfoActivity_Inventory.java"
+          grep -q 'removeItem(type.id, 1)' "$DEST/controller/ItemController.java"
           cp andors-trail-combat/overlay/AndorsTrail/res/raw/actorconditions_vampirism.json andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
           grep -q 'vampire_blood_guard' andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
           grep -q 'VAMPIRE_ACTION_BITE' "$DEST/controller/CombatController.java"
