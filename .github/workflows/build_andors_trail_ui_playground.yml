@@ -55,6 +55,10 @@ jobs:
           cp "$BASE/controller/GameRoundController.java" "$DEST/controller/GameRoundController.java"
           # Never silently fall back to the older, turn-ending combat implementation.
           cp "$BASE/controller/CombatController.java" "$DEST/controller/CombatController.java"
+          cp "$BASE/controller/VampirismController.java" "$DEST/controller/VampirismController.java"
+          cp "$BASE/controller/ItemController.java" "$DEST/controller/ItemController.java"
+          cp andors-trail-combat/overlay/AndorsTrail/res/raw/actorconditions_vampirism.json andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
+          grep -q 'vampire_blood_guard' andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
           cp "$BASE/view/CombatView.java" "$DEST/view/CombatView.java"
           cp andors-trail-combat/overlay/AndorsTrail/res/layout/combatview.xml andors-upstream/AndorsTrail/res/layout/combatview.xml
           grep -q 'combatview_anki_momentum_stage' andors-upstream/AndorsTrail/res/layout/combatview.xml
