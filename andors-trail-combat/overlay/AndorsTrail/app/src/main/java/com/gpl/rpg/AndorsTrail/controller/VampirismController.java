@@ -218,7 +218,7 @@ public final class VampirismController {
     }
 
     public static boolean isFeedable(Monster monster) {
-        if (monster.monsterType == null) return false;
+        if (monster == null || monster.monsterType == null) return false;
         switch (monster.monsterType.monsterClass) {
             case humanoid:
             case animal:
