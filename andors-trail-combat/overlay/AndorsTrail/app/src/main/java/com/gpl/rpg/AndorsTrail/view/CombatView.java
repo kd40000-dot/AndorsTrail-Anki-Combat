@@ -63,6 +63,10 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	private final Button fleeButton;
 	private final ImageButton monsterInfo;
 	private final Button autoAttackButton;
+	private final ViewGroup vampireBar;
+	private final TextView vampireBloodLabel;
+	private final Button vampireBiteButton;
+	private final Button vampireGuardButton;
 	private final RangeBar monsterHealth;
 	private final ImageButton monsterConditionsButton;
 	private final RelativeLayout activeConditionsBar;
@@ -194,6 +198,19 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			refreshAutoAttackButton();
 		});
 		refreshAutoAttackButton();
+		vampireBar = findViewById(R.id.combatview_vampire_bar);
+		vampireBloodLabel = findViewById(R.id.combatview_vampire_blood);
+		vampireBiteButton = findViewById(R.id.combatview_vampire_bite);
+		vampireGuardButton = findViewById(R.id.combatview_vampire_guard);
+		vampireBiteButton.setOnClickListener(v -> {
+			c.prepareVampireAction(CombatController.VAMPIRE_ACTION_BITE);
+			refreshVampireControls();
+		});
+		vampireGuardButton.setOnClickListener(v -> {
+			c.prepareVampireAction(CombatController.VAMPIRE_ACTION_GUARD);
+			refreshVampireControls();
+		});
+		refreshVampireControls();
 		monsterInfo = (ImageButton) findViewById(R.id.combatview_monsterinfo);
 		monsterInfo.setOnClickListener(new OnClickListener() {
 			@Override
@@ -538,6 +555,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	private void beginFreeFlee() {
 		clearAnkiPrefetch();
 		controllers.combatController.startFlee();
+		refreshVampireControls();
 		refreshAutoAttackButton();
 		ankiQuiz.setVisibility(View.GONE);
 		ankiFlee.setVisibility(View.GONE);
@@ -1087,6 +1105,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			controllers.combatController.recordAnkiMomentumResult(shouldAttack);
 		}
 		refreshMomentumStageIndicator();
+		refreshVampireControls();
 		ankiSession.resetAll();
 		// Prevent the watchdog from starting another request before combat authorizes it.
 		ankiSession.bypassForCurrentTurn = false;
@@ -1187,7 +1206,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 
 	private void runAnkiHealthCheck() {
-		if (!isAttachedToWindow() || controllers.combatController.isFleeingWithoutAnki()) return;
+		if (!isAttachedToWindow()) return;
+		refreshVampireControls();
+		if (controllers.combatController.isFleeingWithoutAnki()) return;
 
 		if (!world.model.uiSelections.isInCombat || !world.model.uiSelections.isPlayersCombatTurn) {
 			return;
@@ -1241,6 +1262,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 	
 	private void updateTurnInfo(Monster currentActiveMonster) {
+		refreshVampireControls();
 		refreshMomentumStageIndicator();
 		if (currentActiveMonster != null) {
 			ankiQuiz.setVisibility(View.GONE);
@@ -1265,6 +1287,23 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		playerAPBar.update(player.getMaxAP(), player.getCurrentAP());
 		updateAttackMoveButtonText();
 	}
+	private void refreshVampireControls() {
+		boolean vampire = com.gpl.rpg.AndorsTrail.controller.VampirismController.isVampire(player);
+		vampireBar.setVisibility(vampire ? View.VISIBLE : View.GONE);
+		if (!vampire) return;
+		int blood = com.gpl.rpg.AndorsTrail.controller.VampirismController.getBloodPower(world);
+		vampireBloodLabel.setText("Blood " + blood + "/100");
+		vampireBloodLabel.setContentDescription("Vampire Blood Power " + blood + " of 100");
+		int armed = controllers.combatController.getPendingVampireAction();
+		vampireBiteButton.setText(armed == CombatController.VAMPIRE_ACTION_BITE ? "Bite *" : "Bite");
+		vampireGuardButton.setText(armed == CombatController.VAMPIRE_ACTION_GUARD ? "Guard *" : "Guard");
+		vampireBiteButton.setSelected(armed == CombatController.VAMPIRE_ACTION_BITE);
+		vampireGuardButton.setSelected(armed == CombatController.VAMPIRE_ACTION_GUARD);
+		vampireGuardButton.setEnabled((blood >= 25
+				&& !com.gpl.rpg.AndorsTrail.controller.VampirismController.hasBloodGuard(player))
+				|| armed == CombatController.VAMPIRE_ACTION_GUARD);
+	}
+
 	private void refreshAutoAttackButton() {
 		boolean enabled = controllers.combatController.isAutoAttackEnabled();
 		autoAttackButton.setText(enabled ? "Auto\nON" : "Auto\nOFF");
@@ -1362,6 +1401,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 
 	public void updateStatus() {
+		refreshVampireControls();
 		refreshAutoAttackButton();
 		updatePlayerAP();
 		updateSelectedMonster(world.model.uiSelections.selectedMonster);
