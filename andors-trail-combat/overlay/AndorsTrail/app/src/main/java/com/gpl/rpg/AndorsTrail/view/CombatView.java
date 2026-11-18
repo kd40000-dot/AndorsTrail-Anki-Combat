@@ -72,6 +72,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	private final RelativeLayout activeConditionsBar;
 	private DisplayActiveActorConditionIcons activeConditions;
 	private final ViewGroup monsterBar;
+	private final ViewGroup combatFrame;
 	private final ViewGroup actionBar;
 	private final TextView monsterActionText;
 
@@ -210,7 +211,6 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			c.prepareVampireAction(CombatController.VAMPIRE_ACTION_GUARD);
 			refreshVampireControls();
 		});
-		refreshVampireControls();
 		monsterInfo = (ImageButton) findViewById(R.id.combatview_monsterinfo);
 		monsterInfo.setOnClickListener(new OnClickListener() {
 			@Override
@@ -222,8 +222,12 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		monsterHealth = (RangeBar) findViewById(R.id.combatview_monsterhealth);
 		monsterHealth.init(R.drawable.ui_progress_health, R.string.combat_monsterhealth);
 		monsterBar = (ViewGroup) findViewById(R.id.combatview_monsterbar);
-		actionBar = (ViewGroup) findViewById(R.id.combatview_actionbar);
+		combatFrame = (ViewGroup) findViewById(R.id.combatview_actionbar);
+		// Only ordinary action buttons are hidden while a review is open.
+		// Blood Power/Bite/Guard stay visible within the shared frame.
+		actionBar = (ViewGroup) findViewById(R.id.combatview_actionbar_controls);
 		monsterActionText = (TextView) findViewById(R.id.combatview_monsterismoving);
+		refreshVampireControls();
 
 		ankiQuiz = (LinearLayout) findViewById(R.id.combatview_anki_quiz);
 		ankiPreviousRating = (TextView) findViewById(R.id.combatview_anki_previous_rating);
@@ -560,7 +564,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		ankiQuiz.setVisibility(View.GONE);
 		ankiFlee.setVisibility(View.GONE);
 		hideAnkiKeyboardAndClearFocus();
-		actionBar.setVisibility(View.VISIBLE);
+		setNormalCombatControlsVisibility(View.VISIBLE);
 	}
 
 	private void clearAnkiPrefetch() {
@@ -622,7 +626,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		if (ankiSession.bypassForCurrentTurn) {
 			controllers.combatController.setAnkiQuizGateActive(false);
 			ankiQuiz.setVisibility(View.GONE);
-			actionBar.setVisibility(View.VISIBLE);
+			setNormalCombatControlsVisibility(View.VISIBLE);
 			return;
 		}
 
@@ -756,7 +760,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 
 	private void prepareQuizFrame() {
 		controllers.combatController.setAnkiQuizGateActive(true);
-		actionBar.setVisibility(View.GONE);
+		setNormalCombatControlsVisibility(View.GONE);
 		monsterActionText.setVisibility(View.GONE);
 		ankiQuiz.setVisibility(View.VISIBLE);
 		ankiFlee.setVisibility(View.VISIBLE);
@@ -891,7 +895,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			ankiQuiz.setVisibility(View.GONE);
 			ankiFlee.setVisibility(View.GONE);
 			hideAnkiKeyboardAndClearFocus();
-			if (world.model.uiSelections.isPlayersCombatTurn) actionBar.setVisibility(View.VISIBLE);
+			if (world.model.uiSelections.isPlayersCombatTurn) setNormalCombatControlsVisibility(View.VISIBLE);
 			return;
 		}
 
@@ -915,7 +919,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 				ankiQuiz.setVisibility(View.GONE);
 				ankiFlee.setVisibility(View.GONE);
 				hideAnkiKeyboardAndClearFocus();
-				actionBar.setVisibility(View.VISIBLE);
+				setNormalCombatControlsVisibility(View.VISIBLE);
 				if (allowLoad && !ankiSession.bypassForCurrentTurn
 						&& controllers.combatController.ankiMomentumNeedsCard()
 						&& !momentumPausedForHealth()) loadAnkiCardForPlayerTurn();
@@ -1248,7 +1252,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		ankiQuiz.setVisibility(View.GONE);
 		ankiFlee.setVisibility(View.GONE);
 		hideAnkiKeyboardAndClearFocus();
-		actionBar.setVisibility(View.VISIBLE);
+		setNormalCombatControlsVisibility(View.VISIBLE);
 		setRatingButtonsEnabled(true);
 		if (message != null && !message.isEmpty()) {
 			Toast.makeText(getContext(), message + " Normal combat enabled.", Toast.LENGTH_LONG).show();
@@ -1268,16 +1272,17 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			ankiQuiz.setVisibility(View.GONE);
 			ankiFlee.setVisibility(View.GONE);
 			hideAnkiKeyboardAndClearFocus();
-			actionBar.setVisibility(View.INVISIBLE);
+			setNormalCombatControlsVisibility(View.INVISIBLE);
 			monsterActionText.setVisibility(View.VISIBLE);
 			monsterActionText.setText(res.getString(R.string.combat_monsteraction, currentActiveMonster.getName()));
 		} else {
-			actionBar.setVisibility(
+			setNormalCombatControlsVisibility(
 					ankiSession.phase == CombatController.AnkiCombatSession.Phase.IDLE
 							? View.VISIBLE
 							: View.GONE);
 			monsterActionText.setVisibility(View.GONE);
 		}
+		updateCombatFrameVisibility();
 	}
 
 	private void updateMonsterHealth(Monster m) {
@@ -1287,9 +1292,24 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		playerAPBar.update(player.getMaxAP(), player.getCurrentAP());
 		updateAttackMoveButtonText();
 	}
+	/** The unified combat frame is present when either ordinary controls,
+	 * the monster turn indicator, or the vampire actions need to be displayed. */
+	private void updateCombatFrameVisibility() {
+		boolean show = actionBar.getVisibility() != View.GONE
+				|| vampireBar.getVisibility() == View.VISIBLE
+				|| monsterActionText.getVisibility() == View.VISIBLE;
+		combatFrame.setVisibility(show ? View.VISIBLE : View.GONE);
+	}
+
+	private void setNormalCombatControlsVisibility(int visibility) {
+		actionBar.setVisibility(visibility);
+		updateCombatFrameVisibility();
+	}
+
 	private void refreshVampireControls() {
 		boolean vampire = com.gpl.rpg.AndorsTrail.controller.VampirismController.isVampire(player);
 		vampireBar.setVisibility(vampire ? View.VISIBLE : View.GONE);
+		updateCombatFrameVisibility();
 		if (!vampire) return;
 		int blood = com.gpl.rpg.AndorsTrail.controller.VampirismController.getBloodPower(world);
 		vampireBloodLabel.setText("Blood " + blood + "/100");
@@ -1518,7 +1538,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			ankiQuiz.setVisibility(View.GONE);
 			ankiFlee.setVisibility(View.GONE);
 			hideAnkiKeyboardAndClearFocus();
-			actionBar.setVisibility(View.VISIBLE);
+			setNormalCombatControlsVisibility(View.VISIBLE);
 			return;
 		}
         // Pausing only prevents automatic card/attack chaining. The player
@@ -1537,7 +1557,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
             // This turn/enemy already has its review. Continue without asking again.
             controllers.combatController.setAnkiQuizGateActive(false);
             ankiQuiz.setVisibility(View.GONE);
-            actionBar.setVisibility(View.VISIBLE);
+            setNormalCombatControlsVisibility(View.VISIBLE);
         }
 	}
 
