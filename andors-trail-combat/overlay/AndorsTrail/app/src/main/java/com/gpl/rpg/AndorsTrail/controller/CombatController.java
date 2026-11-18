@@ -579,9 +579,11 @@ public final class CombatController implements VisualEffectCompletedCallback {
 			quizAttackEndsTurn = true;
 			executePlayerAttack();
 		} else {
-			// Stage 2/3 unlocks normal combat; auto attack is optional.
+			// Stage 2/3 unlocks normal combat. If the player explicitly armed
+			// Bite before the quiz, fire that selected action immediately.
 			quizAttackEndsTurn = false;
-			scheduleAutoAttack();
+			if (pendingVampireAction == VAMPIRE_ACTION_BITE) executePlayerAttack();
+			else scheduleAutoAttack();
 		}
 
 	}
