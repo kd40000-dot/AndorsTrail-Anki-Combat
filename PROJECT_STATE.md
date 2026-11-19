@@ -29,7 +29,7 @@ A user installed a regressed APK after an assistant unknowingly built from an Oc
 
 In `controller/VampirismController.java`, setting `CONDITION_STARVING` after the feeding timeout no longer subtracts 1 HP each turn. A starving vampire remains weakened and cannot regenerate from feeding while starving. Outdoor/daylight penalties are independent and remain in place. Feeding can reset the starving state.
 
-## Blood Power milestone 1 (implemented, verification pending)
+## Blood Power milestone 1 (implemented and build-verified)
 
 - Blood Power is independent of the 8/20-round hunger states. Capacity 100; transformation and first load of an older vampire save initialize 50; feeding on eligible prey adds 25 (capped at 100).
 - No passive Blood Power decay or spending yet. A guarded `trySpendBloodPower` API exists for future abilities, but no existing attacks or spells consume it.
@@ -39,9 +39,11 @@ In `controller/VampirismController.java`, setting `CONDITION_STARVING` after the
 
 ## Latest verified self-contained build
 
-- Combat workflow run: `44475117408` (success), APK artifact `14505453406`, exact-source artifact `14505847650`.
-- UI Playground workflow run: `44475117441` (success).
-- Verified build source commit: `b9ce5363d7e79d96e5cb3e83f026d6328ed433e7` (promoted to `main`). Future commits supersede this anchor only after their own validated builds.
+- **Milestone 1 combat workflow**: [run 44485133111](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/actions/runs/44485133111) — success, including `WorldDataCounterTest` and APK archive verification.
+- **Milestone 1 combat APK artifact**: `14510218657`; exact-source artifact: `14510566306`.
+- **Milestone 1 UI Playground workflow**: [run 44485133071](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/actions/runs/44485133071) — success.
+- **Verified gameplay-source commit:** `47a0eb887a7164e9b50556b0a308673da52669b5` on `main`. The APK corresponds to this exact commit. A future documentation-only commit does not supersede gameplay source; use latest validated code commit for APK provenance.
+- Rollback: `checkpoint/pre-blood-power-milestone-2026-11-19`.
 
 ## Deferred scope
 
