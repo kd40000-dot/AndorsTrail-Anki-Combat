@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - chatgpt/momentum-hp-safety-checkpoint-2026-10-31
-      - chatgpt/recover-nov9-plus-no-starvation-2026-11-19
   workflow_dispatch:
 
 permissions:
@@ -17,6 +15,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 

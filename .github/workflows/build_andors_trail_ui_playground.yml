@@ -3,7 +3,7 @@ name: Build Andor's Trail UI Playground APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'chatgpt/recover-nov9-plus-no-starvation-2026-11-19']
+    branches: [main]
     paths:
       - 'andors-trail-combat/overlay/**'
       - '.github/workflows/build_andors_trail_ui_playground.yml'
@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
