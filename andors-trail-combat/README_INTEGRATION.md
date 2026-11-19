@@ -19,14 +19,14 @@ Andor's Trail should query the provider directly and fail open to normal combat 
 provider access is unavailable. Do not reintroduce runtime permission dialogs or
 `requestPermissions()` for the Anki provider permission.
 
-## Build baselines
+## Current development sources
 
-Use these branches as the maintained pair:
+- Canonical game repo and branch: `kd40000-dot/AndorsTrail-Anki-Combat`, `main` after verified recovery promotion.
+- Canonical game overlay: `andors-trail-combat/overlay/` **in this repo**. Do not fetch a game integration snapshot from any `Anki-Android` commit.
+- AnkiDroid provider (separate project): `kd40000-dot/Anki-Android`, `chatgpt/typed-retry-andors-provider`.
+- Read `README.md` and `PROJECT_STATE.md` at the root of this repository in every future chat before modifying or building.
 
-- AnkiDroid provider: `chatgpt/typed-retry-andors-provider`
-- Andor's Trail integration: `chatgpt/andors-trail-anki-resilient`
-
-Future integration edits should preserve the package/authority values above.
+Preserve the package/authority values above and verify compiled source provenance in GitHub Actions.
 
 <!-- UI playground build trigger: themed question/input iteration -->
 
