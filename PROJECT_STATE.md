@@ -34,7 +34,7 @@ In `controller/VampirismController.java`, setting `CONDITION_STARVING` after the
 - Blood Power is independent of the 8/20-round hunger states. Capacity 100; transformation and first load of an older vampire save initialize 50; feeding on eligible prey adds 25 (capped at 100).
 - No passive Blood Power decay or spending yet. A guarded `trySpendBloodPower` API exists for future abilities, but no existing attacks or spells consume it.
 - Saved using the existing serialized `WorldData` timer map with a new namespaced integer counter; no save-file layout/version change.
-- The combat action bar shows a native-styled magenta BP meter alongside AP only while playing as a vampire.
+- The persistent bottom character-status panel shows a native-styled BP meter alongside HP and XP only while playing as a vampire. The BP meter remains visible while answering Anki cards.
 - Rollback: `checkpoint/pre-blood-power-milestone-2026-11-19`. Main implementation: `4d15681e7d88567eb0d79aa22dc2aeb33a2f1226`.
 
 ## Latest verified self-contained build
@@ -62,3 +62,9 @@ At the user's request, recovery of the uncommitted vampire abilities previously 
 ## Immediate next engineering task
 
 Continue feature work from the latest verified `main` source and follow the source provenance/build validation process. No deferred vampire-ability recovery work is planned.
+## 2026-11-19 character HUD and keyboard fix
+
+- Keep character portrait, HP, XP, and vampire-only BP visible above the soft keyboard using IME-aware root layout insets and `adjustResize` on MainActivity.
+- Move BP from the combat action bar (hidden during Anki prompts) into `StatusView` and `statusview.xml`. Refresh at turn transitions and after kills.
+- Preserve native RangeBar styling, gameplay HUD positions, and the persistent source-build safety checks.
+- Rollback checkpoint: `checkpoint/pre-statusbar-keyboard-bp-fix-2026-11-19`.

@@ -62,13 +62,16 @@ jobs:
           cp andors-trail-combat/overlay/AndorsTrail/res/xml/preferences.xml andors-upstream/AndorsTrail/res/xml/preferences.xml
           cp andors-trail-combat/overlay/AndorsTrail/res/values/anki_momentum_settings.xml andors-upstream/AndorsTrail/res/values/anki_momentum_settings.xml
           grep -q 'momentumPausedForHealth' "$DEST/view/CombatView.java"
-          # Blood Power must be saved in WorldData and displayed inside the combat AP bar.
+          # Blood Power must be saved in WorldData and displayed next to HP/XP in the persistent hero HUD.
           grep -q 'getCounter(String name, int defaultValue)' "$DEST/model/WorldData.java"
           grep -q 'setCounter(String name, int value)' "$DEST/model/WorldData.java"
           grep -q 'COUNTER_BLOOD_POWER' "$DEST/controller/VampirismController.java"
           grep -q 'addBloodPower(world, BLOOD_POWER_PER_FEED)' "$DEST/controller/VampirismController.java"
-          grep -q 'refreshBloodPower()' "$DEST/view/CombatView.java"
-          grep -q 'combatview_blood_power' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          grep -q 'updateBloodPower()' "$DEST/view/StatusView.java"
+          grep -q 'statusview_blood_power' andors-upstream/AndorsTrail/res/layout/statusview.xml
+          ! grep -q 'combatview_blood_power' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          grep -q 'WindowInsets.Type.ime()' "$DEST/activity/MainActivity.java"
+          grep -q 'windowSoftInputMode="adjustResize"' andors-upstream/AndorsTrail/app/src/main/AndroidManifest.xml
           test -s andors-upstream/AndorsTrail/res/drawable/ui_progress_blood.xml
           test -s andors-upstream/AndorsTrail/res/values/anki_vampire_blood_power.xml
           grep -q 'combatTurnListeners.onNewPlayerTurn()' "$DEST/controller/CombatController.java"
