@@ -1215,7 +1215,11 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 
 	private void runAnkiHealthCheck() {
-		if (!isAttachedToWindow() || controllers.combatController.isFleeingWithoutAnki()) return;
+		if (!isAttachedToWindow()) return;
+		// Keep saved hit charges, remaining rounds and BP visible immediately after
+		// a cast or automatic hit, even when no player AP-change callback fires.
+		refreshVampirePowerStrip();
+		if (controllers.combatController.isFleeingWithoutAnki()) return;
 
 		if (!world.model.uiSelections.isInCombat || !world.model.uiSelections.isPlayersCombatTurn) {
 			return;
