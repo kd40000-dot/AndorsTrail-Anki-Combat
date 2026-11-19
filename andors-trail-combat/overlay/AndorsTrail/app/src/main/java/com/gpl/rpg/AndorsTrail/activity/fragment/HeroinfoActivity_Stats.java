@@ -17,6 +17,7 @@ import android.widget.TextView;
 
 import com.gpl.rpg.AndorsTrail.AndorsTrailApplication;
 import com.gpl.rpg.AndorsTrail.Dialogs;
+import com.gpl.rpg.AndorsTrail.controller.VampirismController;
 import com.gpl.rpg.AndorsTrail.R;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
 import com.gpl.rpg.AndorsTrail.model.GameStatistics;
@@ -45,6 +46,9 @@ public final class HeroinfoActivity_Stats extends Fragment {
 	private TextView heroinfo_mode;
 	private TextView heroinfo_level;
 	private TextView heroinfo_totalexperience;
+	private TextView vampireMasteryText;
+	private RangeBar vampireMasteryBar;
+	private View vampireMasterySection;
 	private TextView basetraitsinfo_max_hp;
 	private TextView basetraitsinfo_max_ap;
 	private TextView heroinfo_base_reequip_cost;
@@ -92,6 +96,11 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		heroinfo_mode = (TextView) v.findViewById(R.id.heroinfo_mode);
 		heroinfo_level = (TextView) v.findViewById(R.id.heroinfo_level);
 		heroinfo_totalexperience = (TextView) v.findViewById(R.id.heroinfo_totalexperience);
+		vampireMasteryText = v.findViewById(R.id.heroinfo_vampire_mastery_text);
+		vampireMasteryBar = v.findViewById(R.id.heroinfo_vampire_mastery_bar);
+		vampireMasteryBar.init(R.drawable.ui_progress_blood, R.string.vampire_mastery_xp_label);
+		vampireMasteryBar.setLargeLabel(true);
+		vampireMasterySection = v.findViewById(R.id.heroinfo_vampire_mastery_section);
 		actorinfo_onhiteffects = (ItemEffectsView) v.findViewById(R.id.actorinfo_onhiteffects);
 		heroinfo_basestats_table = (TableLayout) v.findViewById(R.id.heroinfo_basestats_table);
 
@@ -143,6 +152,26 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		}
 		updateTraits();
 		updateLevelup();
+		updateVampireMasterySummary();
+	}
+
+	/** Rank and XP belong on Overview; abilities belong on Skills -> Vampire. */
+	private void updateVampireMasterySummary() {
+		boolean vampire = VampirismController.isVampire(player);
+		vampireMasterySection.setVisibility(vampire ? View.VISIBLE : View.GONE);
+		if (!vampire) return;
+		int rank = VampirismController.getMasteryRank(world);
+		int xp = VampirismController.getMasteryXp(world);
+		int next = VampirismController.getXpToNextMasteryRank(world);
+		int rankStart = VampirismController.getXpForMasteryRank(rank);
+		int points = VampirismController.getMasteryPoints(world);
+		vampireMasteryBar.update(next > 0 ? next - rankStart : 1,
+				next > 0 ? Math.max(0, xp - rankStart) : 1);
+		String progress = next > 0 ? xp + " / " + next + " XP to next rank"
+				: xp + " XP · Maximum rank";
+		vampireMasteryText.setText("Rank " + rank + " · "
+				+ VampirismController.getMasteryRankName(rank)
+				+ "\n" + progress + "\nMastery points: " + points);
 	}
 
 	private void updateLevelup() {

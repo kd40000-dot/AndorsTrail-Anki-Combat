@@ -207,6 +207,13 @@ public final class HeroinfoActivity_Skills extends Fragment {
 	}
 
 	@Override
+	public void onResume() {
+		super.onResume();
+		// Refresh purchased Vampire skills when returning from their detail popup.
+		if (formTabs != null && forms != null && !"human".equals(selectedFormId)) showSelectedForm();
+	}
+
+	@Override
 	public void onActivityResult(int requestCode, int resultCode, Intent data) {
 		super.onActivityResult(requestCode, resultCode, data);
 		switch (requestCode) {

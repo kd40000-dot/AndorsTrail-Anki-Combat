@@ -69,6 +69,36 @@
             </TableLayout>
 
             <LinearLayout
+                android:id="@+id/heroinfo_vampire_mastery_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="?attr/ui_theme_stdframe_bitmap"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/actorinfo_sectionheader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Vampire Mastery" />
+
+                <TextView
+                    android:id="@+id/heroinfo_vampire_mastery_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="10dp"
+                    android:textSize="15sp" />
+
+                <com.gpl.rpg.AndorsTrail.view.RangeBar
+                    android:id="@+id/heroinfo_vampire_mastery_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_marginBottom="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/heroinfo_bars_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
