@@ -72,6 +72,37 @@
                 android:textSize="@dimen/actionbar_text" />
         </LinearLayout>
 
+        <!-- Compact expandable vampire power controls remain visible while an Anki card is open. -->
+        <LinearLayout
+            android:id="@+id/combatview_vampire_power_strip"
+            style="@style/AndorsTrail_Style_StdFrame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/combatview_actionbar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <Button
+                android:id="@+id/combatview_vampire_powers"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:paddingLeft="6dp"
+                android:paddingRight="6dp"
+                android:text="Powers ▾"
+                android:textAllCaps="false"
+                android:textSize="12sp" />
+            <TextView
+                android:id="@+id/combatview_vampire_buffs"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:paddingLeft="8dp"
+                android:textColor="?attr/ui_theme_dialogue_light_color"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/combatview_monsterismoving"
             style="@style/AndorsTrail_Style_StdFrame"
@@ -93,7 +124,7 @@
             style="@style/AndorsTrail_Style_StdFrame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/combatview_actionbar"
+            android:layout_below="@id/combatview_vampire_power_strip"
             android:gravity="center_vertical"
             android:orientation="horizontal" >
 

@@ -55,19 +55,19 @@ public final class VampireSkillInfoActivity extends AndorsTrailBaseActivity {
                     + "Blood Power to empower your claws. Planned effect: spend 15 BP "
                     + "for three successful melee hits, each dealing +2 damage; "
                     + "misses will not consume charges.\n\n"
-                    + "This release lets you unlock the skill; its combat effect "
-                    + "and Anki-gated activation will be added in a later milestone.");
+                    + "Once unlocked, activate this skill using the Powers menu during combat. "
+                    + "Activation requires an Anki review and spends Blood Power only on success.");
         } else {
             description.setText("Heightened predatory awareness that will sharpen "
                     + "your attacks and defenses. Planned effect: spend 10 BP "
                     + "for +8 attack chance and +5 block chance for five combat rounds.\n\n"
-                    + "This release lets you unlock the skill; its combat effect "
-                    + "and Anki-gated activation will be added in a later milestone.");
+                    + "Once unlocked, activate this skill using the Powers menu during combat. "
+                    + "Activation requires an Anki review and spends Blood Power only on success.");
         }
 
         TextView requirement = findViewById(R.id.skillinfo_requirement);
         if (unlocked) {
-            requirement.setText("Unlocked permanently. Combat activation is not yet available.");
+            requirement.setText("Unlocked permanently. Activate through combat → Powers.");
         } else {
             requirement.setText("Requires Vampire Mastery Rank 2 and "
                     + "1 unspent Vampire Mastery point.\n"
@@ -94,7 +94,7 @@ public final class VampireSkillInfoActivity extends AndorsTrailBaseActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Unlock " + name + "?")
                 .setMessage("Spend 1 Vampire Mastery point to permanently unlock "
-                        + name + "?\n\nThis skill's combat effect is not yet implemented.")
+                        + name + "?\n\nThe power becomes available from the combat Powers menu.")
                 .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .setPositiveButton("Unlock", (dialog, which) -> {
                     if (VampirismController.unlockAbility(world, ability)) {

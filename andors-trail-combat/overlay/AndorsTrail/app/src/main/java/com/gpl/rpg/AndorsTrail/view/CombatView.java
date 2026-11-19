@@ -1,6 +1,8 @@
 package com.gpl.rpg.AndorsTrail.view;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import java.util.ArrayList;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
@@ -43,6 +45,7 @@ import com.gpl.rpg.AndorsTrail.anki.AnkiWordTranslator;
 import com.gpl.rpg.AndorsTrail.context.ControllerContext;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
 import com.gpl.rpg.AndorsTrail.controller.CombatController;
+import com.gpl.rpg.AndorsTrail.controller.VampirismController;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorConditionListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorStatsListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.CombatSelectionListener;
@@ -64,6 +67,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	private final ImageButton monsterInfo;
 	private final Button autoAttackButton;
 	private final Button vampireFeedButton;
+	private final View vampirePowerStrip;
+	private final Button vampirePowerButton;
+	private final TextView vampireBuffStatus;
 	private final RangeBar monsterHealth;
 	private final ImageButton monsterConditionsButton;
 	private final RelativeLayout activeConditionsBar;
@@ -206,6 +212,11 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 				loadAnkiCardForPlayerTurn();
 			}
 		});
+		vampirePowerStrip = findViewById(R.id.combatview_vampire_power_strip);
+		vampirePowerButton = findViewById(R.id.combatview_vampire_powers);
+		vampireBuffStatus = findViewById(R.id.combatview_vampire_buffs);
+		vampirePowerButton.setOnClickListener(v -> showVampirePowerOptions());
+		refreshVampirePowerStrip();
 		monsterInfo = (ImageButton) findViewById(R.id.combatview_monsterinfo);
 		monsterInfo.setOnClickListener(new OnClickListener() {
 			@Override
@@ -610,7 +621,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 				|| controllers.combatController.isFleeingWithoutAnki()) return;
 		if (ankiSession.bypassForCurrentTurn) {
 			controllers.combatController.setAnkiQuizGateActive(false);
-			if (controllers.combatController.isManualFeedPending())
+			if (controllers.combatController.isVampireAbilityPending())
+				controllers.combatController.executeAnkiQuizVampireAbility();
+			else if (controllers.combatController.isManualFeedPending())
 				controllers.combatController.executeAnkiQuizFeed();
 			ankiQuiz.setVisibility(View.GONE);
 			actionBar.setVisibility(View.VISIBLE);
@@ -870,7 +883,8 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		String mode = stage == 0 ? "Action" : stage == 1 ? "Turn" : "Enemy";
 		String progress = stage < 2 ? " (" + streak + "/3)" : "";
 		momentumStageLabel.setText("M" + (stage + 1));
-		momentumQuizStageLabel.setText((controllers.combatController.isManualFeedPending() ? "Feeding · " : "")
+		momentumQuizStageLabel.setText((controllers.combatController.isVampireAbilityPending() ? "Vampire Power · " :
+				controllers.combatController.isManualFeedPending() ? "Feeding · " : "")
 				+ "Momentum " + (stage + 1) + " · " + mode + progress);
 		momentumStageLabel.setContentDescription("Momentum stage " + (stage + 1) + ", " + mode + progress);
 	}
@@ -1110,7 +1124,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 
 		if (!world.model.uiSelections.isInCombat) return;
 		if (shouldAttack) {
-			if (controllers.combatController.isManualFeedPending())
+			if (controllers.combatController.isVampireAbilityPending())
+				controllers.combatController.executeAnkiQuizVampireAbility();
+			else if (controllers.combatController.isManualFeedPending())
 				controllers.combatController.executeAnkiQuizFeed();
 			else controllers.combatController.executeAnkiQuizAttack();
 		} else if (world.model.uiSelections.isPlayersCombatTurn) {
@@ -1241,8 +1257,10 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		hideAnkiKeyboardAndClearFocus();
 		actionBar.setVisibility(View.VISIBLE);
 		setRatingButtonsEnabled(true);
-		// No due cards: authorize the requested feed using normal combat rules.
-		if (controllers.combatController.isManualFeedPending())
+		// No due cards: authorize the selected non-attack action with normal AP rules.
+		if (controllers.combatController.isVampireAbilityPending())
+			controllers.combatController.executeAnkiQuizVampireAbility();
+		else if (controllers.combatController.isManualFeedPending())
 			controllers.combatController.executeAnkiQuizFeed();
 		if (message != null && !message.isEmpty()) {
 			Toast.makeText(getContext(), message + " Normal combat enabled.", Toast.LENGTH_LONG).show();
@@ -1257,6 +1275,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	
 	private void updateTurnInfo(Monster currentActiveMonster) {
 		refreshMomentumStageIndicator();
+		refreshVampirePowerStrip();
 		refreshManualFeedButton();
 		if (currentActiveMonster != null) {
 			ankiQuiz.setVisibility(View.GONE);
@@ -1279,8 +1298,55 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 	private void updatePlayerAP() {
 		playerAPBar.update(player.getMaxAP(), player.getCurrentAP());
+		refreshVampirePowerStrip();
 		updateAttackMoveButtonText();
 	}
+	/** A single expandable power menu, visible during Anki questions too. */
+	private void refreshVampirePowerStrip() {
+		boolean claws = VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_CRIMSON_CLAWS);
+		boolean senses = VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_PREDATORS_SENSES);
+		vampirePowerStrip.setVisibility(claws || senses ? View.VISIBLE : View.GONE);
+		if (!claws && !senses) return;
+		int charges = VampirismController.getCrimsonClawsCharges(world);
+		int rounds = VampirismController.getPredatorSensesRoundsRemaining(world);
+		String buffs = (charges > 0 ? "Claws " + charges + "/3  " : "")
+				+ (rounds > 0 ? "Senses " + rounds + "r" : "");
+		vampireBuffStatus.setText(buffs.isEmpty() ? "BP " + VampirismController.getBloodPower(world)
+				: buffs.trim() + "  ·  BP " + VampirismController.getBloodPower(world));
+		vampirePowerButton.setEnabled(world.model.uiSelections.isPlayersCombatTurn
+					&& !controllers.combatController.isFleeingWithoutAnki());
+	}
+
+	private void showVampirePowerOptions() {
+		ArrayList<String> labels = new ArrayList<>();
+		ArrayList<Integer> ids = new ArrayList<>();
+		if (VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_CRIMSON_CLAWS)) {
+			ids.add(VampirismController.ABILITY_CRIMSON_CLAWS);
+			labels.add("Crimson Claws · 15 BP · "
+					+ VampirismController.getCrimsonClawsCharges(world) + "/3 hits");
+		}
+		if (VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_PREDATORS_SENSES)) {
+			ids.add(VampirismController.ABILITY_PREDATORS_SENSES);
+			labels.add("Predator's Senses · 10 BP · "
+					+ VampirismController.getPredatorSensesRoundsRemaining(world) + " rounds");
+		}
+		if (ids.isEmpty()) return;
+		new AlertDialog.Builder(getContext())
+				.setTitle("Vampire Powers")
+				.setItems(labels.toArray(new String[0]), (dialog, index) -> {
+					int ability = ids.get(index);
+					if (!controllers.combatController.prepareVampireAbility(ability)) {
+						Toast.makeText(getContext(), "Cannot use power: check AP, Blood Power or hunger.", Toast.LENGTH_SHORT).show();
+						return;
+					}
+					refreshMomentumStageIndicator();
+					refreshVampirePowerStrip();
+					loadAnkiCardForPlayerTurn();
+				})
+				.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+				.show();
+	}
+
 	private void refreshManualFeedButton() {
 		vampireFeedButton.setVisibility(controllers.combatController.canManuallyFeed(
 				world.model.uiSelections.selectedMonster) ? View.VISIBLE : View.GONE);
