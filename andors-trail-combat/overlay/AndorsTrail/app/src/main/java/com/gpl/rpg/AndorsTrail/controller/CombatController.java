@@ -1,6 +1,7 @@
 package com.gpl.rpg.AndorsTrail.controller;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 import com.gpl.rpg.AndorsTrail.util.Format;
 import android.os.Handler;
@@ -43,10 +44,55 @@ public final class CombatController implements VisualEffectCompletedCallback {
 
 	// While the Anki combat question is unresolved, block normal player combat actions.
 	private boolean ankiQuizGateActive = false;
+	private Monster pendingManualFeedTarget = null;
+	private final HashSet<Monster> manuallyFedTargets = new HashSet<>();
 	// Flee mode temporarily bypasses Anki while the player chooses an escape route.
 	// The attempt itself follows the base game's AP cost, roll and turn rules.
 	private boolean fleeingWithoutAnki = false;
 	public boolean isFleeingWithoutAnki() { return fleeingWithoutAnki; }
+
+	/** Each victim can be actively fed upon once per encounter, at melee range. */
+	public boolean canManuallyFeed(Monster target) {
+		return world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn
+				&& !fleeingWithoutAnki && !ankiQuizGateActive
+				&& ankiCombatSession.phase == AnkiCombatSession.Phase.IDLE
+				&& VampirismController.isVampire(world.model.player)
+				&& target != null && VampirismController.isFeedable(target) && target.getCurrentHP() > 0
+				&& !manuallyFedTargets.contains(target)
+				&& world.model.player.position.isAdjacentTo(target.position)
+				&& world.model.player.hasAPs(world.model.player.getAttackCost());
+	}
+
+	public boolean prepareManualFeed(Monster target) {
+		if (!canManuallyFeed(target) || target != world.model.uiSelections.selectedMonster) return false;
+		autoAttackHandler.removeCallbacks(autoAttackStep);
+		pendingManualFeedTarget = target;
+		return true;
+	}
+
+	public boolean isManualFeedPending() { return pendingManualFeedTarget != null; }
+	public void cancelPendingManualFeed() { pendingManualFeedTarget = null; }
+
+	/** Resolved only after a successful review (or explicit no-due-cards fallback). */
+	public void executeAnkiQuizFeed() {
+		Monster target = pendingManualFeedTarget;
+		pendingManualFeedTarget = null;
+		ankiQuizGateActive = false;
+		if (!world.model.uiSelections.isInCombat || !world.model.uiSelections.isPlayersCombatTurn
+				|| target == null || target != world.model.uiSelections.selectedMonster
+				|| manuallyFedTargets.contains(target) || target.getCurrentHP() <= 0
+				|| !VampirismController.isFeedable(target)
+				|| !VampirismController.isVampire(world.model.player)
+				|| !world.model.player.position.isAdjacentTo(target.position)) return;
+		if (!useAPs(world.model.player.getAttackCost())) return;
+		if (VampirismController.feedOnLivingTarget(controllers, world, target)) {
+			manuallyFedTargets.add(target);
+			playerActionCompleted();
+			if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn)
+				continueMomentumOrRequestCard();
+		}
+	}
+
 	// A correct quiz answer gives exactly one attack, then hands the turn to the monsters.
 	private boolean quizAttackEndsTurn = false;
 	// Momentum stages: 0=card/action, 1=card/turn, 2=card/enemy.
@@ -260,6 +306,8 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		resetCombatState();
 
 		if (whoseTurn != BeginTurnAs.continueLastTurn) {
+			if (!wasAlreadyInCombat) manuallyFedTargets.clear();
+			pendingManualFeedTarget = null;
 			// Monster re-engagement during an escape must not cancel flee intent.
 			if (!wasAlreadyInCombat) fleeingWithoutAnki = false;
 			resetAnkiMomentum();
@@ -284,6 +332,8 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		autoAttackHandler.removeCallbacks(autoAttackStep);
 		fleeingWithoutAnki = false;
 		ankiQuizGateActive = false;
+		pendingManualFeedTarget = null;
+		manuallyFedTargets.clear();
 		quizAttackEndsTurn = false;
 		resetAnkiMomentum();
 		ankiCombatSession.resetAll();
@@ -461,6 +511,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	}
 
 	public void skipAnkiQuizTurn() {
+		pendingManualFeedTarget = null;
 		if (!world.model.uiSelections.isPlayersCombatTurn) return;
 		ankiQuizGateActive = false;
         if (!useAPs(world.model.player.getAttackCost())) {
@@ -706,6 +757,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	}
 	private void beginMonsterTurn(boolean isFirstRound) {
 		ankiQuizGateActive = false;
+		pendingManualFeedTarget = null;
 		controllers.actorStatsController.setActorMinAP(world.model.player);
 		world.model.uiSelections.isPlayersCombatTurn = false;
 		for (MonsterSpawnArea a : world.model.currentMaps.map.spawnAreas) {
@@ -1041,6 +1093,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		// Always cancel an unresolved quiz (including a card currently loading),
 		// without grading it, spending AP, or starting another card.
 		fleeingWithoutAnki = true;
+		pendingManualFeedTarget = null;
 		ankiCombatSession.resetAll();
 		ankiCombatSession.bypassForCurrentTurn = true;
 		ankiQuizGateActive = false;
