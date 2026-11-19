@@ -38,10 +38,18 @@ public final class VampireSkillPanel extends LinearLayout {
         boolean unlocked = VampirismController.hasUnlockedAbility(world, ability);
         title.setText(unlocked ? name + " (1)" : name);
         description.setText(summary);
-        boolean available = unlocked || VampirismController.canUnlockAbility(world, ability);
-        icon.setEnabled(available);
-        title.setEnabled(available);
-        description.setEnabled(available);
+        // Match the native SkillListAdapter's highlighting policy:
+        // when skill points remain, highlight skills eligible for a new level;
+        // otherwise, highlight skills the player has already purchased.
+        boolean enabled;
+        if (VampirismController.getMasteryPoints(world) > 0) {
+            enabled = VampirismController.canUnlockAbility(world, ability);
+        } else {
+            enabled = unlocked;
+        }
+        icon.setEnabled(enabled);
+        title.setEnabled(enabled);
+        description.setEnabled(enabled);
         // Locked entries remain tappable to explain requirements, as requested.
         entry.setClickable(true);
         entry.setOnClickListener(view -> {

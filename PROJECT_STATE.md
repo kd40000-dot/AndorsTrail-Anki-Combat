@@ -197,3 +197,9 @@ Continue feature work from the latest verified `main` source and follow the sour
 - UI Playground run `44550018482`: **success**.
 - Extracted APK `AndorsTrail-Vampire-Skills-Native-Popup.apk`: valid Android APK/ZIP; SHA-256 `9e6528de7438475dbe3d0ed428a9672d17bf7c76e921632c761d6353aece9763`.
 - On-device visual and interaction verification still required. Specifically confirm the Overview Mastery section, crimson icon rendering, native skill dialog layout, purchase button disabling after unlock, and refreshed skill rows after return.
+
+## 2026-11-19 Vampire skill bright/gray state parity
+
+- Inspected upstream `SkillListAdapter.getView()`: when unspent normal skill points exist, enable only skills eligible for an upgrade; otherwise, enable skills already owned. `icon.setEnabled`, `title.setEnabled`, and `description.setEnabled` supply the game theme's native brighter/gray styling.
+- Vampire skill rows now use exactly this policy with **Vampire Mastery points** and `VampirismController.canUnlockAbility / hasUnlockedAbility`, rather than always enabling `unlocked || canUnlock`. Rows remain tappable even when gray, so requirements are readable in the detail popup.
+- Rank, point spending, unlock persistence, Anki, and combat effects unchanged. Rollback: `checkpoint/pre-vampire-skill-enabled-parity-2026-11-19`.

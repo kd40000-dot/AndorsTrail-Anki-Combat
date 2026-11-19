@@ -103,6 +103,13 @@ jobs:
           grep -q 'MASTERY_XP_MANUAL_FEED' "$DEST/controller/VampirismController.java"
           grep -q 'MASTERY_XP_STARVING_VICTORY' "$DEST/controller/CombatController.java"
           grep -q 'skill_listentry_view' "$DEST/view/VampireSkillPanel.java"
+          # Vampire rows follow the upstream SkillListAdapter enabled-state policy.
+          grep -q 'getMasteryPoints(world) > 0' "$DEST/view/VampireSkillPanel.java"
+          grep -q 'enabled = VampirismController.canUnlockAbility(world, ability)' "$DEST/view/VampireSkillPanel.java"
+          grep -q 'enabled = unlocked' "$DEST/view/VampireSkillPanel.java"
+          grep -q 'icon.setEnabled(enabled)' "$DEST/view/VampireSkillPanel.java"
+          grep -q 'title.setEnabled(enabled)' "$DEST/view/VampireSkillPanel.java"
+          grep -q 'description.setEnabled(enabled)' "$DEST/view/VampireSkillPanel.java"
           # Vampire skills use native Human skill rows, crimson icons, and the same popup layout.
           grep -q 'skill_info_view' "$DEST/activity/VampireSkillInfoActivity.java"
           grep -q 'skillinfoinfo_action' "$DEST/activity/VampireSkillInfoActivity.java"
