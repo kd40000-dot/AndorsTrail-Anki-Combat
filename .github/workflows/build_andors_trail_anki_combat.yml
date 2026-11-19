@@ -139,6 +139,7 @@ jobs:
           grep -q 'senses.duration = PREDATORS_SENSES_ROUNDS' "$DEST/controller/VampirismController.java"
           grep -q 'onActorConditionDurationChanged' "$DEST/controller/VampirismController.java"
           grep -q 'synchronizePredatorSensesDuration(controllers, world)' "$DEST/activity/MainActivity.java"
+          grep -q 'import com.gpl.rpg.AndorsTrail.controller.VampirismController;' "$DEST/activity/MainActivity.java"
           grep -q 'predatorSensesUsesNativeFiniteFiveRoundCountdown' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'vampire_crimson_claws_charges' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'onResume()' "$DEST/activity/fragment/HeroinfoActivity_Skills.java"
