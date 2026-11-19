@@ -203,3 +203,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Inspected upstream `SkillListAdapter.getView()`: when unspent normal skill points exist, enable only skills eligible for an upgrade; otherwise, enable skills already owned. `icon.setEnabled`, `title.setEnabled`, and `description.setEnabled` supply the game theme's native brighter/gray styling.
 - Vampire skill rows now use exactly this policy with **Vampire Mastery points** and `VampirismController.canUnlockAbility / hasUnlockedAbility`, rather than always enabling `unlocked || canUnlock`. Rows remain tappable even when gray, so requirements are readable in the detail popup.
 - Rank, point spending, unlock persistence, Anki, and combat effects unchanged. Rollback: `checkpoint/pre-vampire-skill-enabled-parity-2026-11-19`.
+
+### Vampire skill enabled-color parity — verified APK
+
+- Exact gameplay source commit `5ff5690b21f83926ff04dc69d62317ac77daf20b` on `main`.
+- Combat build/tests run `44568965763`: **success**, APK artifact `14552279172`, exact build-source artifact `14554675552`.
+- UI Playground run `44568965556`: **success**.
+- Extracted APK `AndorsTrail-Vampire-Skill-Highlight-Fix.apk` ZIP integrity verified, SHA-256 `1d8d6d6a65103e330a2d526964db2d1ea80ba1877f9df867c8aa40f8bdbdbca5`.
+- On-device verification still needed to confirm actual icon/text enabled-state color under the user's game theme.
