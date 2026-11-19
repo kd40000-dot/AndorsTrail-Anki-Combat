@@ -43,7 +43,6 @@ import com.gpl.rpg.AndorsTrail.anki.AnkiWordTranslator;
 import com.gpl.rpg.AndorsTrail.context.ControllerContext;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
 import com.gpl.rpg.AndorsTrail.controller.CombatController;
-import com.gpl.rpg.AndorsTrail.controller.VampirismController;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorConditionListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorStatsListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.CombatSelectionListener;
@@ -57,7 +56,6 @@ import com.gpl.rpg.AndorsTrail.util.Coord;
 
 public final class CombatView extends RelativeLayout implements CombatSelectionListener, CombatTurnListener, ActorStatsListener, ActorConditionListener {
 	private final RangeBar playerAPBar;
-	private final RangeBar playerBloodPowerBar;
 	private final TextView momentumStageLabel;
 	private final TextView momentumQuizStageLabel;
 	private final Button attackMoveButton;
@@ -189,8 +187,6 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 
 		playerAPBar = (RangeBar) findViewById(R.id.combatview_status);
 		playerAPBar.init(R.drawable.ui_progress_ap, R.string.status_ap);
-		playerBloodPowerBar = findViewById(R.id.combatview_blood_power);
-		playerBloodPowerBar.init(R.drawable.ui_progress_blood, R.string.vampire_blood_power);
 
 		autoAttackButton = findViewById(R.id.combatview_autoattack);
 		autoAttackButton.setOnClickListener(v -> {
@@ -1246,7 +1242,6 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	
 	private void updateTurnInfo(Monster currentActiveMonster) {
 		refreshMomentumStageIndicator();
-		refreshBloodPower();
 		if (currentActiveMonster != null) {
 			ankiQuiz.setVisibility(View.GONE);
 			ankiFlee.setVisibility(View.GONE);
@@ -1268,18 +1263,8 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 	private void updatePlayerAP() {
 		playerAPBar.update(player.getMaxAP(), player.getCurrentAP());
-		refreshBloodPower();
 		updateAttackMoveButtonText();
 	}
-	private void refreshBloodPower() {
-		boolean vampire = VampirismController.isVampire(player);
-		playerBloodPowerBar.setVisibility(vampire ? View.VISIBLE : View.GONE);
-		if (vampire) {
-			playerBloodPowerBar.update(VampirismController.MAX_BLOOD_POWER,
-					VampirismController.getBloodPower(world));
-		}
-	}
-
 	private void refreshAutoAttackButton() {
 		boolean enabled = controllers.combatController.isAutoAttackEnabled();
 		autoAttackButton.setText(enabled ? "Auto\nON" : "Auto\nOFF");

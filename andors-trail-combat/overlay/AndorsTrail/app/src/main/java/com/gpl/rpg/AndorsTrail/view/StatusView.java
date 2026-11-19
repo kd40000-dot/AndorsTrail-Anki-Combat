@@ -13,6 +13,7 @@ import com.gpl.rpg.AndorsTrail.R;
 import com.gpl.rpg.AndorsTrail.activity.HeroinfoActivity;
 import com.gpl.rpg.AndorsTrail.context.ControllerContext;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
+import com.gpl.rpg.AndorsTrail.controller.VampirismController;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorStatsListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.PlayerStatsListener;
 import com.gpl.rpg.AndorsTrail.model.actor.Actor;
@@ -28,6 +29,7 @@ public final class StatusView extends RelativeLayout implements PlayerStatsListe
 
 	private final RangeBar healthBar;
 	private final RangeBar expBar;
+	private final RangeBar bloodPowerBar;
 	private final ImageButton heroImage;
 	private boolean showingLevelup;
 //	private final Drawable levelupDrawable;
@@ -57,6 +59,8 @@ public final class StatusView extends RelativeLayout implements PlayerStatsListe
 
 		expBar = (RangeBar) findViewById(R.id.statusview_exp);
 		expBar.init(R.drawable.ui_progress_exp, R.string.status_exp);
+		bloodPowerBar = findViewById(R.id.statusview_blood_power);
+		bloodPowerBar.init(R.drawable.ui_progress_blood, R.string.vampire_blood_power);
 
 		res = getResources();
 //		levelupDrawable = new LayerDrawable(new Drawable[] {
@@ -75,18 +79,28 @@ public final class StatusView extends RelativeLayout implements PlayerStatsListe
 	public void updateStatus() {
 		updateHealth();
 		updateExperience();
+		updateBloodPower();
 		// HeroInfo may change equipment while MainActivity is paused, even if
 		// XP and level-up state stay the same. Restore the current outfit.
 		updateIcon(player.canLevelup());
 	}
 
 	public void subscribe() {
+		updateBloodPower();
 		controllers.actorStatsController.actorStatsListeners.add(this);
 		controllers.actorStatsController.playerStatsListeners.add(this);
 	}
 	public void unsubscribe() {
 		controllers.actorStatsController.playerStatsListeners.remove(this);
 		controllers.actorStatsController.actorStatsListeners.remove(this);
+	}
+
+	/** Native character HUD BP meter, including during Anki questions. */
+	private void updateBloodPower() {
+		boolean vampire = VampirismController.isVampire(player);
+		bloodPowerBar.setVisibility(vampire ? View.VISIBLE : View.GONE);
+		if (vampire) bloodPowerBar.update(VampirismController.MAX_BLOOD_POWER,
+				VampirismController.getBloodPower(world));
 	}
 
 	private void updateHealth() {
@@ -112,7 +126,10 @@ public final class StatusView extends RelativeLayout implements PlayerStatsListe
 
 	@Override
 	public void onActorHealthChanged(Actor actor) {
-		if (actor == player) updateHealth();
+		if (actor == player) {
+			updateHealth();
+			updateBloodPower();
+		}
 	}
 
 	@Override

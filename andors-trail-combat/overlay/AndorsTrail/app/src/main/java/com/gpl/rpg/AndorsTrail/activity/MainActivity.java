@@ -7,6 +7,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.graphics.Insets;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -97,6 +100,7 @@ public final class MainActivity
 		this.controllers = app.getControllerContext();
 
 		initializeView(this, R.layout.main, R.id.main_container);
+		configureKeyboardSafeStatusBar();
 
 		mainview = (MainView) findViewById(R.id.main_mainview);
 		statusview = (StatusView) findViewById(R.id.main_statusview);
@@ -159,6 +163,28 @@ public final class MainActivity
 		toolboxview.bringToFront();
 		combatview.bringToFront();
 		statusview.bringToFront();
+	}
+
+	/** Account for the on-screen keyboard instead of letting it cover the hero HUD. */
+	private void configureKeyboardSafeStatusBar() {
+		getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+		View root = findViewById(R.id.main_container);
+		final int left0 = root.getPaddingLeft(), top0 = root.getPaddingTop();
+		final int right0 = root.getPaddingRight(), bottom0 = root.getPaddingBottom();
+		AndorsTrailApplication app = AndorsTrailApplication.getApplicationFromActivity(this);
+		root.setOnApplyWindowInsetsListener((v, insets) -> {
+			Insets bars = insets.getInsets(app.getUsableTouchAreaInsetMask());
+			Insets ime = insets.getInsets(WindowInsets.Type.ime());
+			int left = Math.max(left0, bars.left), top = Math.max(top0, bars.top);
+			int right = Math.max(right0, bars.right);
+			int bottom = Math.max(bottom0, Math.max(bars.bottom, ime.bottom));
+			if (v.getPaddingLeft() != left || v.getPaddingTop() != top
+					|| v.getPaddingRight() != right || v.getPaddingBottom() != bottom)
+				v.setPadding(left, top, right, bottom);
+			return WindowInsets.CONSUMED;
+		});
+		root.requestApplyInsets();
 	}
 
 	private void updateZoomButtonStates(TextView zoomIn, TextView zoomOut) {
@@ -485,11 +511,13 @@ public final class MainActivity
 	@Override
 	public void onCombatStarted() {
 		clearMessages();
+		statusview.updateStatus();
 	}
 
 	@Override
 	public void onCombatEnded() {
 		clearMessages();
+		statusview.updateStatus();
 	}
 
 	@Override
@@ -532,10 +560,14 @@ public final class MainActivity
 	}
 
 	@Override
-	public void onPlayerKilledMonster(Monster target) { }
+	public void onPlayerKilledMonster(Monster target) {
+		statusview.updateStatus();
+	}
 
 	@Override
-	public void onNewPlayerTurn() { }
+	public void onNewPlayerTurn() {
+		statusview.updateStatus();
+	}
 
 	@Override
 	public void onMonsterIsAttacking(Monster m) { }
