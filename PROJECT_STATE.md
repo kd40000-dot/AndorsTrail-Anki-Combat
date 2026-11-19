@@ -118,3 +118,10 @@ Continue feature work from the latest verified `main` source and follow the sour
 - XP awards: manual feeding +5; eligible kill/feeding +2; complete a qualifying encounter while still starving +5 once per encounter. Six raw meats award zero mastery XP. Quest rewards reserved for later.
 - Mastery counters persist in WorldData without save format changes; tests cover counter serialization. Stats tab shows rank, progress, and unspent points only for vampires.
 - Rollback: `checkpoint/pre-vampire-mastery-2026-11-19`. UI still requires an on-device playtest.
+
+### Vampire Mastery 3A — verified build
+
+- Gameplay source commit `6c9542566353d3ec317b85b96a1e5633d428358e` (main). Combat build/test run `44516907532` succeeded; UI Playground run `44516907356` succeeded.
+- Combat APK artifact `14524949465`; exact built-source archive `14524969552` from the same SHA.
+- APK tested as ZIP with 2,513 members; SHA-256 `5fa56b5d13a1750b61e328c3495cb51bf66f313639eccced55de8c24e37c8fba`.
+- In-game progression/UI still needs a device-level playtest. Milestones 3B (unlock purchasing) and 3C (first powers) are **not yet implemented**.
