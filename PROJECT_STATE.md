@@ -211,3 +211,12 @@ Continue feature work from the latest verified `main` source and follow the sour
 - UI Playground run `44568965556`: **success**.
 - Extracted APK `AndorsTrail-Vampire-Skill-Highlight-Fix.apk` ZIP integrity verified, SHA-256 `1d8d6d6a65103e330a2d526964db2d1ea80ba1877f9df867c8aa40f8bdbdbca5`.
 - On-device verification still needed to confirm actual icon/text enabled-state color under the user's game theme.
+
+## 2026-11-19 Vampire Milestone 3C: active Blood Power abilities
+
+- **Crimson Claws**: previously purchased Rank 2 unlock required. Anki-gated activation costs one normal attack AP and 15 Blood Power, grants **three successful melee hits** with +2 damage after resistance; misses do not consume charges; charges persist in `WorldData` counter and apply to autoattacks too. Recast refreshes rather than stacks.
+- **Predator's Senses**: purchased unlock required. Anki-gated activation costs attack AP and 10 BP, applies +8 attack chance/+5 block chance via a new nonstacking `vampire_predator_senses` actor condition; lasts five world rounds using a persisted world-time expiry counter; recast refreshes only. Expiration removes the condition and recalculates stats.
+- **Combat UI**: one collapsible **Powers** menu in a small, dedicated row below the combat action bar. Shows *only purchased powers*, their costs and remaining hit charges/rounds in a status label. It is reachable while an Anki question is open; tapping chooses the pending power for that card. Updated skill detail text reflects usable powers.
+- **Anki**: a correct card resolves exactly one chosen ability; wrong/Again spends attack AP but no BP. The silent no-due-card fallback activates under normal AP/BP rules. Stage 1 authorization is consumed; higher Momentum stages and optional Auto ON resume under existing guards. Powers are unavailable when starving even with saved BP.
+- **Persistence**: existing `WorldData` map stores both effect counters without save-version changes. Expanded `WorldDataCounterTest`. Existing passive effects and feeding remain unchanged.
+- Rollback: `checkpoint/pre-vampire-powers-3c-2026-11-19`.

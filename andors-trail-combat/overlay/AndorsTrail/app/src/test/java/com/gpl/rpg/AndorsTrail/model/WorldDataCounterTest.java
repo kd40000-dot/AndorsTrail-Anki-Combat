@@ -27,6 +27,8 @@ public class WorldDataCounterTest {
         before.setCounter("vampire_mastery_xp", 275);
         before.setCounter("vampire_mastery_points", 2);
         before.setCounter("vampire_unlocked_abilities", 1);
+        before.setCounter("vampire_crimson_claws_charges", 2);
+        before.setCounter("vampire_predator_senses_end", 10);
         before.createTimer("vampire_last_feed");
         before.tickWorldTime(7);
 
@@ -39,6 +41,8 @@ public class WorldDataCounterTest {
         assertEquals(275, after.getCounter("vampire_mastery_xp", -1));
         assertEquals(2, after.getCounter("vampire_mastery_points", -1));
         assertEquals(1, after.getCounter("vampire_unlocked_abilities", -1));
+        assertEquals(2, after.getCounter("vampire_crimson_claws_charges", -1));
+        assertEquals(10, after.getCounter("vampire_predator_senses_end", -1));
         assertEquals(7L, after.getWorldTime());
         assertEquals(true, after.hasTimerElapsed("vampire_last_feed", 7));
         after.setCounter("vampire_blood_power", 0);

@@ -86,7 +86,7 @@ jobs:
           grep -q 'mayUnlockAbility' "$DEST/controller/VampirismController.java"
           grep -q 'unlockAbility(WorldContext world' "$DEST/controller/VampirismController.java"
           grep -q 'confirmUnlock' "$DEST/activity/VampireSkillInfoActivity.java"
-          grep -q 'combat effect' "$DEST/activity/VampireSkillInfoActivity.java"
+          grep -q 'combat Powers menu' "$DEST/activity/VampireSkillInfoActivity.java"
           grep -q 'R.drawable.ui_icon_vampire_claws' "$DEST/view/VampireSkillPanel.java"
           grep -q 'R.drawable.ui_icon_vampire_senses' "$DEST/view/VampireSkillPanel.java"
           grep -q 'abilityPurchasesRequireRankPointsAndNoDuplicate' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
@@ -115,6 +115,17 @@ jobs:
           grep -q 'skillinfoinfo_action' "$DEST/activity/VampireSkillInfoActivity.java"
           grep -q 'skillinfoinfo_close' "$DEST/activity/VampireSkillInfoActivity.java"
           grep -q 'unlockAbility(world, ability)' "$DEST/activity/VampireSkillInfoActivity.java"
+          # Milestone 3C active skills, saved buff state and gated Anki activation.
+          grep -q 'executeAnkiQuizVampireAbility' "$DEST/controller/CombatController.java"
+          grep -q 'pendingVampireAbility' "$DEST/controller/CombatController.java"
+          grep -q 'consumeCrimsonClawsHit(world)' "$DEST/controller/CombatController.java"
+          grep -q 'getPredatorSensesRoundsRemaining' "$DEST/controller/VampirismController.java"
+          grep -q 'CRIMSON_CLAWS_HIT_COUNT' "$DEST/controller/VampirismController.java"
+          grep -q 'trySpendBloodPower(world, cost)' "$DEST/controller/VampirismController.java"
+          grep -q 'isVampireAbilityPending()' "$DEST/view/CombatView.java"
+          grep -q 'combatview_vampire_powers' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          grep -q 'vampire_predator_senses' andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
+          grep -q 'vampire_crimson_claws_charges' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'onResume()' "$DEST/activity/fragment/HeroinfoActivity_Skills.java"
           test -s andors-upstream/AndorsTrail/res/drawable/ui_icon_vampire_claws.xml
           test -s andors-upstream/AndorsTrail/res/drawable/ui_icon_vampire_senses.xml
