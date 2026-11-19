@@ -4,7 +4,7 @@ Updated: 2026-11-19. Read alongside [README.md](README.md) before making changes
 
 ## Why this file exists
 
-A user installed a regressed APK after an assistant unknowingly built from an October 15 pinned integration. It displayed the obsolete "no Anki cards due, resuming normal combat" toast and lacked Vampire Bite and Blood Guard. This must not happen again. All game modifications and build inputs must be committed in the canonical game repository; the exact source for each built APK must be archived.
+A user installed a regressed APK after an assistant unknowingly built from an October 15 pinned integration. It displayed the obsolete "no Anki cards due, resuming normal combat" toast and lacked features from the user's more recent app. This must not happen again. All game modifications and build inputs must be committed in the canonical game repository; the exact source for each built APK must be archived.
 
 ## Source and builds
 
@@ -35,9 +35,9 @@ In `controller/VampirismController.java`, setting `CONDITION_STARVING` after the
 - UI Playground workflow run: `44475117441` (success).
 - Verified build source commit: `b9ce5363d7e79d96e5cb3e83f026d6328ed433e7` (promoted to `main`). Future commits supersede this anchor only after their own validated builds.
 
-## Not recovered / NOT VERIFIED
+## Deferred scope
 
-The user reports a more recent playable version contained **Vampire Bite** and **Blood Guard** abilities (and possibly additional new vampire class/feeding/blood power gameplay). Neither ability has been located in the accessible source of the November 9 checkpoint or the October 15 pinned game overlay. **Do not present the current checkpoint as the most recent fully featured APK**. Do not invent ability values or silently rebuild features from guesses. First look for later branches, PRs, run source archives, uploaded APKs, or user-provided last-known-good APK. Preserve these features in the canonical branch after recovery.
+At the user's request, recovery of the uncommitted vampire abilities previously discussed is **on hold**. Their absence is not a release blocker, and a new assistant should not bring them up or attempt recovery unless the user explicitly requests it. Other existing features and their regression checks remain in scope.
 
 ## Required developer procedure in EVERY new chat
 
@@ -45,10 +45,10 @@ The user reports a more recent playable version contained **Vampire Bite** and *
 2. Confirm latest **verified good** gameplay source versus latest **chronological** commit. Do not assume they are identical.
 3. Before editing, checkpoint main where appropriate. Apply changes only to canonical game repo; do not use historical Anki-Android game overlay.
 4. Update gameplay code, resources, tests/feature-preservation guards and this state file **together**; ensure the workflow assembles from the edited commit, not a historical checkout.
-5. Build and verify the APK, check compiled source and explicitly check known regression-sensitive features: silent no-cards fallback, Momentum, Auto Attack, flee, starvation rules, Vampire Bite, Blood Guard (once recovered).
+5. Build and verify the APK, check compiled source and explicitly check known regression-sensitive features: silent no-cards fallback, Momentum, Auto Attack, flee, and starvation rules. Do not gate builds on deferred abilities.
 6. Promote validated code to `main` and record exact SHA, artifact run and known caveats here. Do not abandon completed work in an unmerged temporary branch.
 7. Never promise a missing or unfinished feature is present. If uncommitted features exist only in an APK, recover their source or state the limitation before claiming a release.
 
 ## Immediate next engineering task
 
-Recover the full post-November-9 vampire class from the last known-good APK/source (Bite, Blood Guard, feeding UI), merge it into the canonical game overlay and verify the build. Until then, the recovery branch is a partial source recovery, not a full restore.
+Continue feature work from the latest verified `main` source and follow the source provenance/build validation process. No deferred vampire-ability recovery work is planned.

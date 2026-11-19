@@ -19,8 +19,8 @@
 5. Verify *the source actually included in the built APK*, not just what a branch contains. Refuse to call a build 'latest/full' unless all features expected in PROJECT_STATE are present. Compare exact build-source artifact when uncertain.
 6. Never infer that a commit date or a successful GitHub build means feature completeness. The latest previously **installed/tested** user APK can have newer features than GitHub if code was never committed.
 
-## Current recovery caveat
+## Current development status
 
-The November 9 checkpoint restores Momentum, persistent Auto Attack, fleeing and the silent no-Anki-cards-due fallback. The November 19 starvation change removes HP drain while preserving hunger debuffs. **Vampire Bite and Blood Guard were reported present in a later APK, but their source has not yet been located/verified in accessible GitHub history.** Do not call this recovery a full restoration until those abilities are recovered and validated.
+The verified self-contained build retains Momentum, persistent Auto Attack, fleeing, the silent no-Anki-cards-due fallback, and non-damaging vampire starvation. Continue on the latest verified `main` source. Optional vampire abilities from an unrecovered later APK are **deferred at the user's request**, not required for build approval or ordinary development. Do not initiate recovery of those abilities unless explicitly requested.
 
-See [PROJECT_STATE.md](PROJECT_STATE.md) for exact handoff notes, regressions and next action.
+See [PROJECT_STATE.md](PROJECT_STATE.md) for exact handoff notes, regressions and the current development procedure.
