@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - chatgpt/momentum-hp-safety-checkpoint-2026-10-31
+      - chatgpt/recover-nov9-plus-no-starvation-2026-11-19
   workflow_dispatch:
 
 permissions:
@@ -45,6 +46,15 @@ jobs:
           # Apply only the three tightly-scoped tracked-pause fixes from this repo.
           BASE=andors-trail-combat/overlay/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
           DEST=andors-upstream/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
+          # Explicitly layer the November 19 starvation fix onto the November 9 gameplay.
+          cp "$BASE/controller/VampirismController.java" "$DEST/controller/VampirismController.java"
+          # Feature-preservation checks: never ship an October build instead of the November checkpoint.
+          grep -q 'autoAttackEnabled' "$DEST/controller/CombatController.java"
+          grep -q 'ankiMomentumStage' "$DEST/controller/CombatController.java"
+          grep -q 'fallbackToNormalCombat(null)' "$DEST/view/CombatView.java"
+          ! grep -q 'No Anki cards due, resuming normal combat' "$DEST/view/CombatView.java"
+          grep -q 'setHungerCondition(controllers, world, player, CONDITION_STARVING)' "$DEST/controller/VampirismController.java"
+          ! grep -q 'removeActorHealth(player, 1)' "$DEST/controller/VampirismController.java"
           # Keep Dialogs.java paired with the pinned integration MainActivity.
           cp "$BASE/activity/MainActivity.java" "$DEST/activity/MainActivity.java"
           cp "$BASE/controller/GameRoundController.java" "$DEST/controller/GameRoundController.java"
