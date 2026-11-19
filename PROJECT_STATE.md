@@ -29,6 +29,14 @@ A user installed a regressed APK after an assistant unknowingly built from an Oc
 
 In `controller/VampirismController.java`, setting `CONDITION_STARVING` after the feeding timeout no longer subtracts 1 HP each turn. A starving vampire remains weakened and cannot regenerate from feeding while starving. Outdoor/daylight penalties are independent and remain in place. Feeding can reset the starving state.
 
+## Blood Power milestone 1 (implemented, verification pending)
+
+- Blood Power is independent of the 8/20-round hunger states. Capacity 100; transformation and first load of an older vampire save initialize 50; feeding on eligible prey adds 25 (capped at 100).
+- No passive Blood Power decay or spending yet. A guarded `trySpendBloodPower` API exists for future abilities, but no existing attacks or spells consume it.
+- Saved using the existing serialized `WorldData` timer map with a new namespaced integer counter; no save-file layout/version change.
+- The combat action bar shows a native-styled magenta BP meter alongside AP only while playing as a vampire.
+- Rollback: `checkpoint/pre-blood-power-milestone-2026-11-19`. Main implementation: `4d15681e7d88567eb0d79aa22dc2aeb33a2f1226`.
+
 ## Latest verified self-contained build
 
 - Combat workflow run: `44475117408` (success), APK artifact `14505453406`, exact-source artifact `14505847650`.

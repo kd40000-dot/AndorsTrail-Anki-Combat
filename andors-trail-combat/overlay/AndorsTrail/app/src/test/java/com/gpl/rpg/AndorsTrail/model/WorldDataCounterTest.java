@@ -1,0 +1,31 @@
+package com.gpl.rpg.AndorsTrail.model;
+
+import org.junit.Test;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import static org.junit.Assert.assertEquals;
+
+/** Confirms that integer Blood Power counters survive the existing save format. */
+public class WorldDataCounterTest {
+    @Test
+    public void counterPersistsAcrossSaveLoad() throws Exception {
+        WorldData before = new WorldData();
+        assertEquals(-1, before.getCounter("vampire_blood_power", -1));
+        before.setCounter("vampire_blood_power", 65);
+        before.createTimer("vampire_last_feed");
+        before.tickWorldTime(7);
+
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        before.writeToParcel(new DataOutputStream(bytes));
+        WorldData after = new WorldData(new DataInputStream(
+                new ByteArrayInputStream(bytes.toByteArray())), 0);
+
+        assertEquals(65, after.getCounter("vampire_blood_power", -1));
+        assertEquals(7L, after.getWorldTime());
+        assertEquals(true, after.hasTimerElapsed("vampire_last_feed", 7));
+        after.setCounter("vampire_blood_power", 0);
+        assertEquals(0, after.getCounter("vampire_blood_power", -1));
+    }
+}
