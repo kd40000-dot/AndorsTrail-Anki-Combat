@@ -54,8 +54,10 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	/** Each victim can be actively fed upon once per encounter, at melee range. */
 	public boolean canManuallyFeed(Monster target) {
 		return world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn
-				&& !fleeingWithoutAnki && !ankiQuizGateActive
-				&& ankiCombatSession.phase == AnkiCombatSession.Phase.IDLE
+				&& !fleeingWithoutAnki && pendingManualFeedTarget == null
+				&& (ankiCombatSession.phase == AnkiCombatSession.Phase.IDLE
+					|| ankiCombatSession.phase == AnkiCombatSession.Phase.LOADING
+					|| ankiCombatSession.phase == AnkiCombatSession.Phase.QUESTION)
 				&& VampirismController.isVampire(world.model.player)
 				&& target != null && VampirismController.isFeedable(target) && target.getCurrentHP() > 0
 				&& !manuallyFedTargets.contains(target)
@@ -87,6 +89,8 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		if (!useAPs(world.model.player.getAttackCost())) return;
 		if (VampirismController.feedOnLivingTarget(controllers, world, target)) {
 			manuallyFedTargets.add(target);
+			// Stage 1 review authorizes one action; feeding must consume it.
+			if (ankiAuthorizedMode == 0) ankiAuthorizedMode = -1;
 			playerActionCompleted();
 			if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn)
 				continueMomentumOrRequestCard();
