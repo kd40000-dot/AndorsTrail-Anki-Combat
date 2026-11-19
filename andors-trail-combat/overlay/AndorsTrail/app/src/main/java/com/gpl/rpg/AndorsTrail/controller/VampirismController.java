@@ -225,11 +225,36 @@ public final class VampirismController {
                 world.model.worldData.getCounter(COUNTER_CRIMSON_CLAWS_CHARGES, 0)));
     }
 
+    public static int remainingSensesRounds(long expiryWorldRound, long currentWorldRound) {
+        return (int) Math.max(0L, Math.min(PREDATORS_SENSES_ROUNDS,
+                expiryWorldRound - currentWorldRound));
+    }
+
     public static int getPredatorSensesRoundsRemaining(WorldContext world) {
         if (!isVampire(world.model.player)) return 0;
         int end = world.model.worldData.getCounter(COUNTER_PREDATORS_SENSES_END, 0);
-        return (int) Math.max(0L, Math.min(PREDATORS_SENSES_ROUNDS,
-                (long) end - world.model.worldData.getWorldTime()));
+        return remainingSensesRounds(end, world.model.worldData.getWorldTime());
+    }
+
+    /**
+     * Restore the native countdown when loading saves created with the old
+     * permanent Predator's Senses condition. The saved world-time expiry
+     * remains authoritative; native condition icons use condition.duration.
+     * Called on activity resume, before the combat/world round advances.
+     */
+    public static void synchronizePredatorSensesDuration(ControllerContext controllers, WorldContext world) {
+        if (world == null || world.model == null || world.model.player == null) return;
+        ActorCondition effect = findCondition(world.model.player, CONDITION_PREDATOR_SENSES);
+        if (effect == null) return;
+        int rounds = getPredatorSensesRoundsRemaining(world);
+        if (rounds <= 0) {
+            removeCondition(controllers, world, world.model.player, CONDITION_PREDATOR_SENSES);
+            controllers.actorStatsController.recalculatePlayerStats(world.model.player);
+        } else if (effect.duration != rounds) {
+            effect.duration = rounds;
+            controllers.actorStatsController.actorConditionListeners.onActorConditionDurationChanged(
+                    world.model.player, effect);
+        }
     }
 
     /** Spends blood only after the quiz and action AP checks have succeeded. */
@@ -244,10 +269,17 @@ public final class VampirismController {
         } else {
             world.model.worldData.setCounter(COUNTER_PREDATORS_SENSES_END,
                     (int) Math.min(Integer.MAX_VALUE, world.model.worldData.getWorldTime() + PREDATORS_SENSES_ROUNDS));
-            if (!hasCondition(world.model.player, CONDITION_PREDATOR_SENSES)) {
+            ActorCondition senses = findCondition(world.model.player, CONDITION_PREDATOR_SENSES);
+            if (senses == null) {
+                // Native 5-round condition produces 5, 4, 3, 2, 1 rather than ∞.
                 applyCondition(controllers, world, world.model.player, CONDITION_PREDATOR_SENSES,
-                        ActorCondition.DURATION_FOREVER);
+                        PREDATORS_SENSES_ROUNDS);
                 controllers.actorStatsController.recalculatePlayerStats(world.model.player);
+            } else {
+                // Recasting refreshes the same nonstacking condition and its icon.
+                senses.duration = PREDATORS_SENSES_ROUNDS;
+                controllers.actorStatsController.actorConditionListeners.onActorConditionDurationChanged(
+                        world.model.player, senses);
             }
             world.model.combatLog.append("Predator's Senses activated for five rounds.");
         }

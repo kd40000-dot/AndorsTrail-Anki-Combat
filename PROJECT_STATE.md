@@ -239,3 +239,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Main game GitHub Actions run `44583945649` **success**, APK artifact `14561246172`, exact compiled-source archive `14561281163`; UI Playground run `44583945525` **success**.
 - Extracted APK `AndorsTrail-AnkiCombat-Native-Vampire-Skills.apk` (122,426,379 bytes), ZIP verified, JAR signature verified, SHA-256 `2cb14a1d5cdfe5ec78c384f52b6b275f75066daaa80d0df23cd813ebc46615a7`; digest matches the workflow's APK SHA-256.
 - Native UI and upgrade behavior require user device verification.
+
+## 2026-11-19 Native Vampire Powers picker and Predator's Senses countdown
+
+- Screenshot-confirmed: combat Powers used a white/gray Android `AlertDialog`, inconsistent with the rest of Andor's Trail. Replaced it with the upstream game's `CustomDialogFactory` (rich framed title, native text buttons, Close) and native `skill_listentry_view` option rows with crimson skill icons, ability cost, and current charges/rounds. The same `prepareVampireAbility` + Anki flow remains unchanged.
+- Screenshot-confirmed: the Predator's Senses status icon showed `∞` because its `ActorCondition.duration` was `DURATION_FOREVER` even though `WorldData` expired it after five rounds. New casts use native finite `PREDATORS_SENSES_ROUNDS=5` duration; recasts refresh the existing duration and notify the condition icon listener. The stored world-time expiry still authoritatively expires the buff after five world rounds; the native round controller decrements the displayed icon each round.
+- Existing saves: `MainActivity` resume synchronizes an already-active legacy permanent Senses condition to the actual remaining rounds from saved world time, notifying UI listeners. No save format/version change.
+- Expanded unit test `WorldDataCounterTest.predatorSensesUsesNativeFiniteFiveRoundCountdown` for 5→4→1→0 and native temporary-effect semantics. Added preservation guards to both build workflows.
+- Rollback: `checkpoint/pre-native-vampire-power-menu-and-senses-timer-2026-11-19`. On-device visual review remains outstanding.

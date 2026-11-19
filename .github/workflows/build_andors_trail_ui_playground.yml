@@ -121,6 +121,17 @@ jobs:
           grep -q 'isVampireAbilityPending()' "$DEST/view/CombatView.java"
           grep -q 'combatview_vampire_powers' andors-upstream/AndorsTrail/res/layout/combatview.xml
           grep -q 'vampire_predator_senses' andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
+          # Powers use Andor's Trail native list rows and dialog controls, not Android AlertDialog.
+          grep -q 'CustomDialogFactory.createDialog(getContext()' "$DEST/view/CombatView.java"
+          grep -q 'CustomDialogFactory.addDismissButton(dialog' "$DEST/view/CombatView.java"
+          grep -q 'R.layout.skill_listentry_view' "$DEST/view/CombatView.java"
+          ! grep -q 'new AlertDialog.Builder' "$DEST/view/CombatView.java"
+          # Predator's Senses must show a finite countdown with save-load migration.
+          grep -q 'PREDATORS_SENSES_ROUNDS);' "$DEST/controller/VampirismController.java"
+          grep -q 'senses.duration = PREDATORS_SENSES_ROUNDS' "$DEST/controller/VampirismController.java"
+          grep -q 'onActorConditionDurationChanged' "$DEST/controller/VampirismController.java"
+          grep -q 'synchronizePredatorSensesDuration(controllers, world)' "$DEST/activity/MainActivity.java"
+          grep -q 'predatorSensesUsesNativeFiniteFiveRoundCountdown' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'vampire_crimson_claws_charges' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'onResume()' "$DEST/activity/fragment/HeroinfoActivity_Skills.java"
           test -s andors-upstream/AndorsTrail/res/drawable/ui_icon_vampire_claws.xml

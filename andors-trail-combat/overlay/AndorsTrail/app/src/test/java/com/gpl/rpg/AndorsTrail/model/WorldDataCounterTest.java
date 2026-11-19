@@ -20,6 +20,19 @@ public class WorldDataCounterTest {
     }
 
     @Test
+    public void predatorSensesUsesNativeFiniteFiveRoundCountdown() {
+        assertEquals(5, com.gpl.rpg.AndorsTrail.controller.VampirismController.remainingSensesRounds(100, 95));
+        assertEquals(4, com.gpl.rpg.AndorsTrail.controller.VampirismController.remainingSensesRounds(100, 96));
+        assertEquals(1, com.gpl.rpg.AndorsTrail.controller.VampirismController.remainingSensesRounds(100, 99));
+        assertEquals(0, com.gpl.rpg.AndorsTrail.controller.VampirismController.remainingSensesRounds(100, 100));
+        assertEquals(0, com.gpl.rpg.AndorsTrail.controller.VampirismController.remainingSensesRounds(100, 105));
+        assertEquals(true, com.gpl.rpg.AndorsTrail.model.ability.ActorCondition.isTemporaryEffect(
+                com.gpl.rpg.AndorsTrail.controller.VampirismController.PREDATORS_SENSES_ROUNDS));
+        assertEquals(false, com.gpl.rpg.AndorsTrail.model.ability.ActorCondition.isTemporaryEffect(
+                com.gpl.rpg.AndorsTrail.model.ability.ActorCondition.DURATION_FOREVER));
+    }
+
+    @Test
     public void counterPersistsAcrossSaveLoad() throws Exception {
         WorldData before = new WorldData();
         assertEquals(-1, before.getCounter("vampire_blood_power", -1));

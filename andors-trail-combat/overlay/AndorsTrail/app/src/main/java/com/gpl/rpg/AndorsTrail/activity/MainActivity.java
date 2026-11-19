@@ -339,6 +339,9 @@ public final class MainActivity
 		// onStart may have returned early while scene resources were loading.
 		// Reattach the render/movement listeners before restoring gameplay input.
 		subscribeToModelChanges();
+		// Older saves used a permanent Predator's Senses status icon; restore
+		// its real remaining rounds before the next world timer tick.
+		VampirismController.synchronizePredatorSensesDuration(controllers, world);
 		controllers.gameRoundController.onMainActivityResumed();
 		recoverOrphanedBlockingActivityPause();
 		// If a map transition delayed the last quicksave, flush it once ready.

@@ -1,7 +1,6 @@
 package com.gpl.rpg.AndorsTrail.view;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import java.util.ArrayList;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -46,6 +45,7 @@ import com.gpl.rpg.AndorsTrail.context.ControllerContext;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
 import com.gpl.rpg.AndorsTrail.controller.CombatController;
 import com.gpl.rpg.AndorsTrail.controller.VampirismController;
+import com.gpl.rpg.AndorsTrail.view.CustomDialogFactory.CustomDialog;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorConditionListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.ActorStatsListener;
 import com.gpl.rpg.AndorsTrail.controller.listeners.CombatSelectionListener;
@@ -1322,34 +1322,60 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 
 	private void showVampirePowerOptions() {
-		ArrayList<String> labels = new ArrayList<>();
-		ArrayList<Integer> ids = new ArrayList<>();
+		// Reuse the game's native rich-frame dialog, skill rows and text buttons.
+		// Avoid the Android AlertDialog theme which renders white lists/buttons.
+		LinearLayout options = new LinearLayout(getContext());
+		options.setOrientation(LinearLayout.VERTICAL);
+		final CustomDialog dialog = CustomDialogFactory.createDialog(getContext(),
+				"Vampire Powers", getResources().getDrawable(R.drawable.ui_icon_vampire_senses),
+				null, options, true);
 		if (VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_CRIMSON_CLAWS)) {
-			ids.add(VampirismController.ABILITY_CRIMSON_CLAWS);
-			labels.add("Crimson Claws · 15 BP · "
-					+ VampirismController.getCrimsonClawsCharges(world) + "/3 hits");
+			addVampirePowerOption(options, dialog, VampirismController.ABILITY_CRIMSON_CLAWS,
+					"Crimson Claws", "15 BP · "
+							+ VampirismController.getCrimsonClawsCharges(world) + "/3 hits",
+					R.drawable.ui_icon_vampire_claws);
 		}
 		if (VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_PREDATORS_SENSES)) {
-			ids.add(VampirismController.ABILITY_PREDATORS_SENSES);
-			labels.add("Predator's Senses · 10 BP · "
-					+ VampirismController.getPredatorSensesRoundsRemaining(world) + " rounds");
+			addVampirePowerOption(options, dialog, VampirismController.ABILITY_PREDATORS_SENSES,
+					"Predator's Senses", "10 BP · "
+							+ VampirismController.getPredatorSensesRoundsRemaining(world) + " rounds",
+					R.drawable.ui_icon_vampire_senses);
 		}
-		if (ids.isEmpty()) return;
-		new AlertDialog.Builder(getContext())
-				.setTitle("Vampire Powers")
-				.setItems(labels.toArray(new String[0]), (dialog, index) -> {
-					int ability = ids.get(index);
-					if (!controllers.combatController.prepareVampireAbility(ability)) {
-						Toast.makeText(getContext(), "Cannot use power: check AP, Blood Power or hunger.", Toast.LENGTH_SHORT).show();
-						return;
-					}
-					refreshMomentumStageIndicator();
-					refreshVampirePowerStrip();
-					loadAnkiCardForPlayerTurn();
-				})
-				.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-				.show();
+		if (options.getChildCount() == 0) {
+			dialog.dismiss();
+			return;
+		}
+		CustomDialogFactory.addDismissButton(dialog, R.string.dialog_close);
+		CustomDialogFactory.show(dialog);
 	}
+
+	private void addVampirePowerOption(LinearLayout options, CustomDialog dialog, int ability,
+			String titleText, String summary, int iconRes) {
+		View row = View.inflate(getContext(), R.layout.skill_listentry_view, null);
+		android.widget.ImageView icon = row.findViewById(R.id.skillentry_icon);
+		TextView title = row.findViewById(R.id.skillentry_title);
+		TextView description = row.findViewById(R.id.skillentry_description);
+		icon.setImageResource(iconRes);
+		title.setText(titleText);
+		description.setText(summary);
+		boolean available = controllers.combatController.canActivateVampireAbility(ability);
+		icon.setEnabled(available);
+		title.setEnabled(available);
+		description.setEnabled(available);
+		row.setOnClickListener(clicked -> {
+			if (!controllers.combatController.prepareVampireAbility(ability)) {
+				Toast.makeText(getContext(), "Cannot use power: check AP, Blood Power or hunger.", Toast.LENGTH_SHORT).show();
+				return;
+			}
+			dialog.dismiss();
+			refreshMomentumStageIndicator();
+			refreshVampirePowerStrip();
+			loadAnkiCardForPlayerTurn();
+		});
+		options.addView(row, new LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+	}
+
 
 	private void refreshManualFeedButton() {
 		vampireFeedButton.setVisibility(controllers.combatController.canManuallyFeed(
