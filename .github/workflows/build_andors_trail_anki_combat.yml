@@ -72,6 +72,15 @@ jobs:
           ! grep -q 'combatview_blood_power' andors-upstream/AndorsTrail/res/layout/combatview.xml
           grep -q 'WindowInsets.Type.ime()' "$DEST/activity/MainActivity.java"
           grep -q 'windowSoftInputMode="adjustResize"' andors-upstream/AndorsTrail/app/src/main/AndroidManifest.xml
+          # Milestone 2: both manual feeding paths are assembled from this checkout.
+          grep -q 'executeAnkiQuizFeed' "$DEST/controller/CombatController.java"
+          grep -q 'pendingManualFeedTarget' "$DEST/controller/CombatController.java"
+          grep -q 'feedOnLivingTarget' "$DEST/controller/VampirismController.java"
+          grep -q 'feedOnRawMeat' "$DEST/controller/ItemController.java"
+          grep -q 'inv_menu_vampire_feed' andors-upstream/AndorsTrail/res/menu/inventoryitem.xml
+          grep -q 'combatview_feed' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          grep -q 'prepareManualFeed' "$DEST/view/CombatView.java"
+          ! grep -q 'combatview_anki_quiz_flee' "$DEST/view/CombatView.java"
           test -s andors-upstream/AndorsTrail/res/drawable/ui_progress_blood.xml
           test -s andors-upstream/AndorsTrail/res/values/anki_vampire_blood_power.xml
           grep -q 'combatTurnListeners.onNewPlayerTurn()' "$DEST/controller/CombatController.java"
