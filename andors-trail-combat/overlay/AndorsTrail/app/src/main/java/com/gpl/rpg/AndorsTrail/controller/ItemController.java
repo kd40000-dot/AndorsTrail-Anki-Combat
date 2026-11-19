@@ -93,6 +93,21 @@ public final class ItemController {
 		controllers.actorStatsController.removeConditionsFromUnequippedItem(player, removedItemType);
 	}
 
+	/** Consume exactly six raw meats in one action. */
+	public boolean feedOnRawMeat() {
+		Player player = world.model.player;
+		if (!VampirismController.isVampire(player)
+				|| player.inventory.getItemQuantity(VampirismController.RAW_MEAT_ITEM)
+				< VampirismController.RAW_MEAT_COST) return false;
+		if (world.model.uiSelections.isInCombat
+				&& !controllers.actorStatsController.useAPs(player, player.getUseItemCost())) return false;
+		boolean success = VampirismController.feedOnRawMeat(controllers, world);
+		if (success && world.model.uiSelections.isInCombat
+				&& !controllers.combatController.playerHasApLeft())
+			controllers.combatController.endPlayerTurn();
+		return success;
+	}
+
 	public void useItem(ItemType type) {
 		if (!type.isUsable()) return;
 		final Player player = world.model.player;
