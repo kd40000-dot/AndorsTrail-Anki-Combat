@@ -247,3 +247,12 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Existing saves: `MainActivity` resume synchronizes an already-active legacy permanent Senses condition to the actual remaining rounds from saved world time, notifying UI listeners. No save format/version change.
 - Expanded unit test `WorldDataCounterTest.predatorSensesUsesNativeFiniteFiveRoundCountdown` for 5→4→1→0 and native temporary-effect semantics. Added preservation guards to both build workflows.
 - Rollback: `checkpoint/pre-native-vampire-power-menu-and-senses-timer-2026-11-19`. On-device visual review remains outstanding.
+
+### Native Vampire Powers and Senses countdown — verified build
+
+- Final **compiled gameplay source commit**: `12ba25358a71a42b6e6f20e478a27ddd44251400` on `main`. Java import fix in `MainActivity` included; both workflows enforce it. Exact source artifact provenance remains tied to the code commit, not later documentation changes.
+- Main combat GitHub Actions workflow run `44627255626`: **success**, including tests and verified Android archive, APK artifact `14580960125`, exact build-source artifact `14580430429`.
+- UI Playground workflow run `44627255619`: **success**.
+- Extracted and validated `AndorsTrail-Native-Vampire-Powers-Countdown-Fix.apk`: 122,426,615 bytes; ZIP integrity passed for the artifact and APK (2,515 entries), AndroidManifest.xml present, SHA-256 `5cf1bad455f6a832ab4b6a381c043b08a77c4a50598f277033f1ba3104f5eccf`.
+- The earlier attempt `5d61696a66a613971893529c48b22bd3baf35570` failed Java compile due to missing `VampirismController` import in `MainActivity`; fixed at final compiled commit.
+- User device testing still needed: check dark native menu, active Senses icon countdown after one round, and migration of an active infinite-icon legacy save.

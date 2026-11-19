@@ -21,6 +21,6 @@
 
 ## Current development status
 
-The verified self-contained build retains Momentum, persistent Auto Attack, fleeing, the silent no-Anki-cards-due fallback, and non-damaging vampire starvation. Continue on the latest verified `main` source. Optional vampire abilities from an unrecovered later APK are **deferred at the user's request**, not required for build approval or ordinary development. Do not initiate recovery of those abilities unless explicitly requested.
+The verified self-contained build retains Momentum, persistent Auto Attack, fleeing, the silent no-Anki-cards-due fallback, and non-damaging vampire starvation. Vampire Mastery ranks, skills and active powers **Crimson Claws** and **Predator's Senses** are implemented and build-tested as of November 19, 2026. The native combat Powers picker matches the game interface, and the Senses condition displays a finite five-round countdown. Continue on the latest verified `main` source. These powers must still be verified on-device.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for exact handoff notes, regressions and the current development procedure.
