@@ -181,3 +181,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - UI Playground build: run `44546286349` **success**.
 - APK ZIP validated (2,514 members) and AndroidManifest.xml checked. APK SHA-256: `df3859b786c3a67b1c0b285afe7998f443fe745490f61514d7b5a63cc2b9f001`.
 - Extracted APK: `AndorsTrail-Skills-Form-Tabs-Vampire.apk`. Device UI playtest remains outstanding; future Werewolf is an extension point only, not an enabled tab.
+
+## 2026-11-19 Vampire Skills native list + Mastery Summary correction
+
+- User screenshot confirmed that previous migration moved too much. **Overview** once again holds only Vampire Mastery rank, XP-to-next-rank text, rank-relative crimson XP bar, and available Mastery points; no purchase buttons or ability entries are on Overview.
+- **Skills → Vampire** contains only individual vampire ability entries, now inflated from the same native `skill_listentry_view` as Human skills; two distinct crimson vector icons for Crimson Claws and Predator's Senses; native separator and matching text sizing. All/Unsorted remain Human filters.
+- Tapping a Vampire skill opens `VampireSkillInfoActivity` using the same `skill_info_view` and dialog theme as the regular `SkillInfoActivity`, with title icon, detail, planned effects clearly marked not yet active, requirements, and **Level up / Close**. Level up preserves the existing 1-point, Rank 2, once-only permanent purchase rules and confirmation; disabled for insufficient points or already unlocked.
+- `HeroinfoActivity_Skills.onResume()` refreshes Vampire rows after the popup. Future form registry retained unchanged. No ability combat effects, vampire XP thresholds, AP/Anki changes, or save-layout changes.
+- Rollback: `checkpoint/pre-vampire-skill-list-native-popup-2026-11-19`.
