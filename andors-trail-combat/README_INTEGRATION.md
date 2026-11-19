@@ -21,7 +21,7 @@ provider access is unavailable. Do not reintroduce runtime permission dialogs or
 
 ## Current development sources
 
-- Canonical game repo and branch: `kd40000-dot/AndorsTrail-Anki-Combat`, `main` after verified recovery promotion.
+- Canonical game repo and branch: `kd40000-dot/AndorsTrail-Anki-Combat`, **`main`**, promoted after verified self-contained build.
 - Canonical game overlay: `andors-trail-combat/overlay/` **in this repo**. Do not fetch a game integration snapshot from any `Anki-Android` commit.
 - AnkiDroid provider (separate project): `kd40000-dot/Anki-Android`, `chatgpt/typed-retry-andors-provider`.
 - Read `README.md` and `PROJECT_STATE.md` at the root of this repository in every future chat before modifying or building.

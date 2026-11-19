@@ -5,7 +5,7 @@
 ## Source of truth
 
 - Game repository: `kd40000-dot/AndorsTrail-Anki-Combat`
-- Canonical development branch: **`main` after the recovery branch is validated and promoted**. Until then use `chatgpt/recover-nov9-plus-no-starvation-2026-11-19`.
+- Canonical development branch: **`main`**. All new changes and builds must derive from the latest verified `main` commit; the recovery branch is a historical checkpoint.
 - Working source: `andors-trail-combat/overlay/AndorsTrail/`. GitHub Actions checks out its own exact commit and copies this overlay onto the upstream Andor's Trail checkout. **No separate historic Andor's Trail integration from `Anki-Android` may be used.**
 - AnkiDroid is a separate provider app. Its source is `kd40000-dot/Anki-Android` / `chatgpt/typed-retry-andors-provider`. Never substitute this for the game repository.
 - Build source provenance, exact source archive, and APK artifacts are uploaded by GitHub Actions.

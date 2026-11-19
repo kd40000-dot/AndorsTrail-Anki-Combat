@@ -9,7 +9,7 @@ A user installed a regressed APK after an assistant unknowingly built from an Oc
 ## Source and builds
 
 - GitHub: `kd40000-dot/AndorsTrail-Anki-Combat`.
-- Canonical branch should be `main`; during recovery use `chatgpt/recover-nov9-plus-no-starvation-2026-11-19` until it has passed the self-contained workflow and been safely promoted. `main` previously contained an **older divergent history**. Check which branch is ahead before building.
+- Canonical branch: **`main`**, promoted from the successful self-contained recovery build at commit `b9ce5363d7e79d96e5cb3e83f026d6328ed433e7`. Older divergent `main` preserved at `checkpoint/pre-canonical-source-recovery-2026-11-19`. Always check latest `main` HEAD, not recovery checkpoints.
 - Overlay: `andors-trail-combat/overlay/`. Both APK workflows must assemble from **the exact checked-out overlay at the workflow head commit**, layered onto pinned upstream Andor's Trail source. No checkout of a game overlay from `Anki-Android`.
 - Upstream Andor's Trail commit `0dfa1f63ea6d944df2c6d34e641000c09d3e917e` is pinned as the external game engine baseline for reproducibility; this is distinct from the **removed Oct 15 customized game overlay pin**. Do not automatically track upstream master.
 - Workflows: `.github/workflows/build_andors_trail_anki_combat.yml` and `.github/workflows/build_andors_trail_ui_playground.yml`.
@@ -28,6 +28,12 @@ A user installed a regressed APK after an assistant unknowingly built from an Oc
 ## November 19 starvation modification (source verified)
 
 In `controller/VampirismController.java`, setting `CONDITION_STARVING` after the feeding timeout no longer subtracts 1 HP each turn. A starving vampire remains weakened and cannot regenerate from feeding while starving. Outdoor/daylight penalties are independent and remain in place. Feeding can reset the starving state.
+
+## Latest verified self-contained build
+
+- Combat workflow run: `44475117408` (success), APK artifact `14505453406`, exact-source artifact `14505847650`.
+- UI Playground workflow run: `44475117441` (success).
+- Verified build source commit: `b9ce5363d7e79d96e5cb3e83f026d6328ed433e7` (promoted to `main`). Future commits supersede this anchor only after their own validated builds.
 
 ## Not recovered / NOT VERIFIED
 
