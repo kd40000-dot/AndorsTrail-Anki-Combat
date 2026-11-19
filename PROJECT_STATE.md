@@ -110,3 +110,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - UI Playground run `44513312080` succeeded.
 - Verified ZIP integrity and extracted APK format. APK SHA-256: `94e0d4544661759b8070c4d0f8452d237526f35e45468481fe52f006f102b41f`. Device-level playtest is still required to confirm interaction timing.
 - Rollback checkpoint: `checkpoint/pre-feed-auto-attack-resume-2026-11-19`.
+
+## 2026-11-19 Vampire Mastery foundation (Milestone 3A)
+
+- Newly turned and existing vampires start at **Rank 1 Fledgling** with **0 mastery XP and 0 spendable points**. No supernatural powers are granted upon transformation or rank-up.
+- Five ranks: Fledgling (0 XP), Night Stalker (100), Blood Adept (250), Vampire Lord (450), Elder Vampire (700). Each rank gained grants one unspent mastery point. Points are reserved for a later explicit purchase UI: no active abilities can be purchased or used yet.
+- XP awards: manual feeding +5; eligible kill/feeding +2; complete a qualifying encounter while still starving +5 once per encounter. Six raw meats award zero mastery XP. Quest rewards reserved for later.
+- Mastery counters persist in WorldData without save format changes; tests cover counter serialization. Stats tab shows rank, progress, and unspent points only for vampires.
+- Rollback: `checkpoint/pre-vampire-mastery-2026-11-19`. UI still requires an on-device playtest.

@@ -164,8 +164,8 @@ public final class HeroinfoActivity_Stats extends Fragment {
 				: xp + " XP · Maximum rank";
 		vampireMasteryText.setText("Rank " + rank + " · "
 				+ VampirismController.getMasteryRankName(rank)
-				+ "\\n" + progress + "\\nMastery points: " + points
-				+ "\\nActive abilities: none unlocked yet");
+				+ "\n" + progress + "\nMastery points: " + points
+				+ "\nActive abilities: none unlocked yet");
 	}
 
 	private void updateLevelup() {

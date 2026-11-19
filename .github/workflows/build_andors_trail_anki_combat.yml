@@ -73,6 +73,13 @@ jobs:
           grep -q 'WindowInsets.Type.ime()' "$DEST/activity/MainActivity.java"
           grep -q 'windowSoftInputMode="adjustResize"' andors-upstream/AndorsTrail/app/src/main/AndroidManifest.xml
           # Milestone 2: both manual feeding paths are assembled from this checkout.
+          # Vampire mastery must persist and display without auto-granted abilities.
+          grep -q 'COUNTER_MASTERY_XP' "$DEST/controller/VampirismController.java"
+          grep -q 'COUNTER_MASTERY_POINTS' "$DEST/controller/VampirismController.java"
+          grep -q 'MASTERY_XP_MANUAL_FEED' "$DEST/controller/VampirismController.java"
+          grep -q 'MASTERY_XP_STARVING_VICTORY' "$DEST/controller/CombatController.java"
+          grep -q 'updateVampireMastery' "$DEST/activity/fragment/HeroinfoActivity_Stats.java"
+          grep -q 'heroinfo_vampire_mastery_text' andors-upstream/AndorsTrail/res/layout/heroinfo_stats.xml
           grep -q 'executeAnkiQuizFeed' "$DEST/controller/CombatController.java"
           # A manual feed must rejoin the existing guarded auto-attack chain.
           grep -A 39 'public void executeAnkiQuizFeed()' "$DEST/controller/CombatController.java" | grep -q 'scheduleAutoAttack()'
