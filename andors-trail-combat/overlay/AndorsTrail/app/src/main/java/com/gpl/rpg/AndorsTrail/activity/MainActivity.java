@@ -343,6 +343,7 @@ public final class MainActivity
 		// Older saves used a permanent Predator's Senses status icon; restore
 		// its real remaining rounds before the next world timer tick.
 		VampirismController.synchronizePredatorSensesDuration(controllers, world);
+		VampirismController.synchronizeCrimsonClawsCondition(controllers, world);
 		controllers.gameRoundController.onMainActivityResumed();
 		recoverOrphanedBlockingActivityPause();
 		// If a map transition delayed the last quicksave, flush it once ready.
