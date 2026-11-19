@@ -265,3 +265,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **Crimson Claws** gains a no-stat-effect condition indicator `vampire_crimson_claws` that follows persisted hit charges (3→2→1, removed at zero). It is not a timed condition and cannot decay with world rounds. The condition is rebuilt on resume/world round for existing saves with a nonzero saved charge count. Predator's Senses keeps the separate existing five-round world-time expiry and displays its active remaining rounds on the matching eye vector.
 - Retained existing `WorldData` counters and save-version compatibility. Added guard coverage to both build workflows and a test showing Crimson Claws charge counters are not altered by time passage.
 - Rollback: `checkpoint/pre-vampire-power-menu-consolidation-and-icons-2026-11-19`. User device verification still outstanding.
+
+### Consolidated Vampire Powers UI + matching effect icons — verified APK
+
+- **Exact compiled gameplay source:** `40e02310111f70563d35398655e3958541a57479`, canonical `main`. All five new/edit source/resource paths and both workflow source guards compiled from this revision. Subsequent documentation-only updates do not change the gameplay APK.
+- **Main combat build and tests:** GitHub Actions run `44630506666` **success**, APK artifact `14581153918`, exact compiled-source artifact `14581580919`.
+- **UI Playground:** GitHub Actions run `44630506692` **success**, same gameplay commit.
+- **APK:** `AndorsTrail-Vampire-Powers-Merged-Status-Icons.apk`, 122,428,620 bytes, artifact ZIP integrity checked, Android APK ZIP integrity checked (2,516 members), AndroidManifest.xml present, JAR signature verified via `jarsigner`; SHA-256 `3c35b53e0f6bb59e8b3d5d55a5ee16f45c658a2904b0f10a64fdc08166f5ec2a`.
+- New screenshot-driven UI and runtime effects **still need physical device validation**: new Powers slot and Feed option, Crimson Claws 3→2→1 successful-hit icon, Senses 5-round icon, legacy charged save migration, reactivation, and Anki-gated feeding/abilities. CI success verifies compilation/regressions but not game look-and-feel or Android interactions.
