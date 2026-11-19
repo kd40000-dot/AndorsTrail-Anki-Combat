@@ -66,10 +66,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	private final Button fleeButton;
 	private final ImageButton monsterInfo;
 	private final Button autoAttackButton;
-	private final Button vampireFeedButton;
-	private final View vampirePowerStrip;
 	private final Button vampirePowerButton;
-	private final TextView vampireBuffStatus;
 	private final RangeBar monsterHealth;
 	private final ImageButton monsterConditionsButton;
 	private final RelativeLayout activeConditionsBar;
@@ -201,22 +198,10 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			refreshAutoAttackButton();
 		});
 		refreshAutoAttackButton();
-		vampireFeedButton = findViewById(R.id.combatview_feed);
-		vampireFeedButton.setOnClickListener(clicked -> {
-			Monster target = world.model.uiSelections.selectedMonster;
-			if (!controllers.combatController.prepareManualFeed(target)) return;
-			refreshManualFeedButton();
-			if (ankiSession.bypassForCurrentTurn) {
-				controllers.combatController.executeAnkiQuizFeed();
-			} else {
-				loadAnkiCardForPlayerTurn();
-			}
-		});
-		vampirePowerStrip = findViewById(R.id.combatview_vampire_power_strip);
+		// Feed and all unlocked abilities share the former Feed slot; no extra HUD row.
 		vampirePowerButton = findViewById(R.id.combatview_vampire_powers);
-		vampireBuffStatus = findViewById(R.id.combatview_vampire_buffs);
 		vampirePowerButton.setOnClickListener(v -> showVampirePowerOptions());
-		refreshVampirePowerStrip();
+		refreshVampirePowersButton();
 		monsterInfo = (ImageButton) findViewById(R.id.combatview_monsterinfo);
 		monsterInfo.setOnClickListener(new OnClickListener() {
 			@Override
@@ -1218,7 +1203,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		if (!isAttachedToWindow()) return;
 		// Keep saved hit charges, remaining rounds and BP visible immediately after
 		// a cast or automatic hit, even when no player AP-change callback fires.
-		refreshVampirePowerStrip();
+		refreshVampirePowersButton();
 		if (controllers.combatController.isFleeingWithoutAnki()) return;
 
 		if (!world.model.uiSelections.isInCombat || !world.model.uiSelections.isPlayersCombatTurn) {
@@ -1279,8 +1264,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	
 	private void updateTurnInfo(Monster currentActiveMonster) {
 		refreshMomentumStageIndicator();
-		refreshVampirePowerStrip();
-		refreshManualFeedButton();
+		refreshVampirePowersButton();
 		if (currentActiveMonster != null) {
 			ankiQuiz.setVisibility(View.GONE);
 			ankiFlee.setVisibility(View.GONE);
@@ -1302,23 +1286,15 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 	private void updatePlayerAP() {
 		playerAPBar.update(player.getMaxAP(), player.getCurrentAP());
-		refreshVampirePowerStrip();
+		refreshVampirePowersButton();
 		updateAttackMoveButtonText();
 	}
-	/** A single expandable power menu, visible during Anki questions too. */
-	private void refreshVampirePowerStrip() {
-		boolean claws = VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_CRIMSON_CLAWS);
-		boolean senses = VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_PREDATORS_SENSES);
-		vampirePowerStrip.setVisibility(claws || senses ? View.VISIBLE : View.GONE);
-		if (!claws && !senses) return;
-		int charges = VampirismController.getCrimsonClawsCharges(world);
-		int rounds = VampirismController.getPredatorSensesRoundsRemaining(world);
-		String buffs = (charges > 0 ? "Claws " + charges + "/3  " : "")
-				+ (rounds > 0 ? "Senses " + rounds + "r" : "");
-		vampireBuffStatus.setText(buffs.isEmpty() ? "BP " + VampirismController.getBloodPower(world)
-				: buffs.trim() + "  ·  BP " + VampirismController.getBloodPower(world));
+	/** One compact combat control for feeding and unlocked supernatural powers. */
+	private void refreshVampirePowersButton() {
+		vampirePowerButton.setVisibility(VampirismController.isVampire(player)
+				? View.VISIBLE : View.GONE);
 		vampirePowerButton.setEnabled(world.model.uiSelections.isPlayersCombatTurn
-					&& !controllers.combatController.isFleeingWithoutAnki());
+				&& !controllers.combatController.isFleeingWithoutAnki());
 	}
 
 	private void showVampirePowerOptions() {
@@ -1329,6 +1305,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		final CustomDialog dialog = CustomDialogFactory.createDialog(getContext(),
 				"Vampire Powers", getResources().getDrawable(R.drawable.ui_icon_vampire_senses),
 				null, options, true);
+		addVampireFeedOption(options, dialog);
 		if (VampirismController.hasUnlockedAbility(world, VampirismController.ABILITY_CRIMSON_CLAWS)) {
 			addVampirePowerOption(options, dialog, VampirismController.ABILITY_CRIMSON_CLAWS,
 					"Crimson Claws", "15 BP · "
@@ -1347,6 +1324,39 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		}
 		CustomDialogFactory.addDismissButton(dialog, R.string.dialog_close);
 		CustomDialogFactory.show(dialog);
+	}
+
+	/** Feeding uses the same selected-target, Anki-review and AP rules as before. */
+	private void addVampireFeedOption(LinearLayout options, CustomDialog dialog) {
+		View row = View.inflate(getContext(), R.layout.skill_listentry_view, null);
+		android.widget.ImageView icon = row.findViewById(R.id.skillentry_icon);
+		TextView title = row.findViewById(R.id.skillentry_title);
+		TextView description = row.findViewById(R.id.skillentry_description);
+		icon.setImageResource(R.drawable.ui_icon_vampire_feed);
+		title.setText("Feed");
+		Monster target = world.model.uiSelections.selectedMonster;
+		boolean available = controllers.combatController.canManuallyFeed(target);
+		description.setText(available ? "+15 BP · Feed once from the selected prey"
+				: "Select an adjacent living enemy to feed (+15 BP)");
+		icon.setEnabled(available);
+		title.setEnabled(available);
+		description.setEnabled(available);
+		row.setOnClickListener(clicked -> {
+			if (!controllers.combatController.prepareManualFeed(world.model.uiSelections.selectedMonster)) {
+				Toast.makeText(getContext(), "Feed needs a living adjacent target and enough AP.", Toast.LENGTH_SHORT).show();
+				return;
+			}
+			dialog.dismiss();
+			refreshMomentumStageIndicator();
+			refreshVampirePowersButton();
+			if (ankiSession.bypassForCurrentTurn) {
+				controllers.combatController.executeAnkiQuizFeed();
+			} else {
+				loadAnkiCardForPlayerTurn();
+			}
+		});
+		options.addView(row, new LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 	}
 
 	private void addVampirePowerOption(LinearLayout options, CustomDialog dialog, int ability,
@@ -1369,18 +1379,13 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			}
 			dialog.dismiss();
 			refreshMomentumStageIndicator();
-			refreshVampirePowerStrip();
+			refreshVampirePowersButton();
 			loadAnkiCardForPlayerTurn();
 		});
 		options.addView(row, new LinearLayout.LayoutParams(
 				LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 	}
 
-
-	private void refreshManualFeedButton() {
-		vampireFeedButton.setVisibility(controllers.combatController.canManuallyFeed(
-				world.model.uiSelections.selectedMonster) ? View.VISIBLE : View.GONE);
-	}
 
 	private void refreshAutoAttackButton() {
 		boolean enabled = controllers.combatController.isAutoAttackEnabled();
@@ -1390,7 +1395,6 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 
 	private void updateSelectedMonster(Monster selectedMonster) {
-		refreshManualFeedButton();
 		if (currentMonster != null && currentMonster == selectedMonster) return;
 
 		attackMoveButton.setEnabled(true);

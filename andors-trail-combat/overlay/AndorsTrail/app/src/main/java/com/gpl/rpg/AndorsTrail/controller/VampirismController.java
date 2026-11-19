@@ -25,6 +25,7 @@ public final class VampirismController {
     public static final String CONDITION_STARVING = "vampire_starving";
     public static final String CONDITION_DAYLIGHT = "vampire_daylight";
     public static final String CONDITION_PREDATOR_SENSES = "vampire_predator_senses";
+    public static final String CONDITION_CRIMSON_CLAWS = "vampire_crimson_claws";
     public static final String ITEM_NIGHTBLOOD = "nightblood_vial";
     public static final int MAX_BLOOD_POWER = 100;
     private static final int INITIAL_BLOOD_POWER = 50;
@@ -257,6 +258,23 @@ public final class VampirismController {
         }
     }
 
+    /**
+     * Crimson Claws charges are saved in WorldData. The no-modifier condition
+     * is purely a native status indicator, reconstructed for older save files.
+     * Its icon counts successful hits, not world rounds.
+     */
+    public static void synchronizeCrimsonClawsCondition(ControllerContext controllers, WorldContext world) {
+        if (world == null || world.model == null || world.model.player == null) return;
+        ActorCondition existing = findCondition(world.model.player, CONDITION_CRIMSON_CLAWS);
+        boolean active = getCrimsonClawsCharges(world) > 0;
+        if (active && existing == null) {
+            applyCondition(controllers, world, world.model.player, CONDITION_CRIMSON_CLAWS,
+                    ActorCondition.DURATION_FOREVER);
+        } else if (!active && existing != null) {
+            removeCondition(controllers, world, world.model.player, CONDITION_CRIMSON_CLAWS);
+        }
+    }
+
     /** Spends blood only after the quiz and action AP checks have succeeded. */
     public static boolean activateAbility(ControllerContext controllers, WorldContext world, int ability) {
         if (!isKnownVampireAbility(ability) || !hasUnlockedAbility(world, ability)
@@ -265,6 +283,14 @@ public final class VampirismController {
         if (!trySpendBloodPower(world, cost)) return false;
         if (ability == ABILITY_CRIMSON_CLAWS) {
             world.model.worldData.setCounter(COUNTER_CRIMSON_CLAWS_CHARGES, CRIMSON_CLAWS_HIT_COUNT);
+            ActorCondition claws = findCondition(world.model.player, CONDITION_CRIMSON_CLAWS);
+            if (claws == null) {
+                applyCondition(controllers, world, world.model.player, CONDITION_CRIMSON_CLAWS,
+                        ActorCondition.DURATION_FOREVER);
+            } else {
+                controllers.actorStatsController.actorConditionListeners.onActorConditionDurationChanged(
+                        world.model.player, claws);
+            }
             world.model.combatLog.append("Crimson Claws activated: three empowered hits.");
         } else {
             world.model.worldData.setCounter(COUNTER_PREDATORS_SENSES_END,
@@ -287,10 +313,20 @@ public final class VampirismController {
     }
 
     /** Called after a successful melee hit, never after a miss. */
-    public static boolean consumeCrimsonClawsHit(WorldContext world) {
+    public static boolean consumeCrimsonClawsHit(ControllerContext controllers, WorldContext world) {
         int charges = getCrimsonClawsCharges(world);
         if (charges <= 0) return false;
         world.model.worldData.setCounter(COUNTER_CRIMSON_CLAWS_CHARGES, charges - 1);
+        ActorCondition claws = findCondition(world.model.player, CONDITION_CRIMSON_CLAWS);
+        if (claws != null) {
+            if (charges == 1) {
+                removeCondition(controllers, world, world.model.player, CONDITION_CRIMSON_CLAWS);
+            } else {
+                // Refresh the visible charge number without decrementing a round timer.
+                controllers.actorStatsController.actorConditionListeners.onActorConditionDurationChanged(
+                        world.model.player, claws);
+            }
+        }
         return true;
     }
 
@@ -333,6 +369,8 @@ public final class VampirismController {
             world.model.worldData.setCounter(COUNTER_PREDATORS_SENSES_END, 0);
             if (hasCondition(player, CONDITION_PREDATOR_SENSES))
                 removeCondition(controllers, world, player, CONDITION_PREDATOR_SENSES);
+            if (hasCondition(player, CONDITION_CRIMSON_CLAWS))
+                removeCondition(controllers, world, player, CONDITION_CRIMSON_CLAWS);
             clearHungerConditions(controllers, world, player);
             updateDaylightCondition(controllers, world, player);
             world.model.worldData.removeTimer(TIMER_LAST_FEED);
@@ -342,6 +380,7 @@ public final class VampirismController {
 
         getBloodPower(world); // Initialize the reserve for upgraded vampire saves.
         expirePredatorSensesIfNeeded(controllers, world);
+        synchronizeCrimsonClawsCondition(controllers, world);
         if (!world.model.worldData.hasTimerElapsed(TIMER_LAST_FEED, 0)) {
             world.model.worldData.createTimer(TIMER_LAST_FEED);
         }

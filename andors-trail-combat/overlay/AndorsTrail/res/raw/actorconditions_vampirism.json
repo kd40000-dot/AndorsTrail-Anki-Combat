@@ -84,5 +84,14 @@
             "increaseAttackChance": 8,
             "increaseBlockChance": 5
         }
+    },
+    {
+        "id": "vampire_crimson_claws",
+        "iconID": "actorconditions_1:55",
+        "name": "Crimson Claws",
+        "description": "Your next three successful melee hits deal +2 damage each. Missed attacks do not consume charges.",
+        "category": "blood",
+        "isPositive": 1,
+        "isStacking": 0
     }
 ]

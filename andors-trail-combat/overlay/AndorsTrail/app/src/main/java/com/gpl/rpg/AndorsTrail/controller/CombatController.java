@@ -56,6 +56,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	public boolean canManuallyFeed(Monster target) {
 		return world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn
 				&& !fleeingWithoutAnki && pendingManualFeedTarget == null
+				&& pendingVampireAbility == 0
 				&& (ankiCombatSession.phase == AnkiCombatSession.Phase.IDLE
 					|| ankiCombatSession.phase == AnkiCombatSession.Phase.LOADING
 					|| ankiCombatSession.phase == AnkiCombatSession.Phase.QUESTION)
@@ -1107,7 +1108,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		}
 		damage -= target.getDamageResistance();
 		if (damage < 0) damage = 0;
-		if (attacker == world.model.player && VampirismController.consumeCrimsonClawsHit(world))
+		if (attacker == world.model.player && VampirismController.consumeCrimsonClawsHit(controllers, world))
 			damage += VampirismController.CRIMSON_CLAWS_BONUS_DAMAGE;
 		controllers.actorStatsController.removeActorHealth(target, damage);
 
