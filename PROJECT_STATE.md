@@ -280,3 +280,12 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Crimson Claws counts remaining successful hits, Predator's Senses counts remaining world rounds. No changes to activation, BP, AP, Momentum, condition durations, or save persistence.
 - Removed the obsolete custom `VampireConditionIconDrawable.java` renderer. Both workflows now enforce native size and native countdown text path and fail if the old renderer returns.
 - Rollback: `checkpoint/pre-native-vampire-status-icon-dimensions-2026-11-19`.
+
+### Native-size vampire power icon UI — verified build
+
+- Exact compiled gameplay source: `df286b3b77a766e897afc8223e80f72f09cec4cb`.
+- Combat build + automated tests: GitHub Actions run `44632718676` **success**. APK artifact ID `14582437507`; exact compiled-source artifact ID `14582662042`.
+- UI Playground: GitHub Actions run `44632718730` **success**.
+- Extracted APK `AndorsTrail-Vampire-Status-Icons-Native-Size.apk`: 122,427,802 bytes; artifact and APK ZIP integrity passed (2,516 APK entries), AndroidManifest.xml present; `jarsigner -verify` succeeded with expected self-signed debug certificate warnings.
+- SHA-256: `27fcbf781ec16138b8dcd4dfae397242afb13bd32868831a1ee164b1fa46836f`.
+- On-device visual confirmation still needed. Both powers render using the native `TileManager` sizing and native `TextDrawable` countdown overlay; prior 40dp bespoke overlay was deleted.
