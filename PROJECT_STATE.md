@@ -173,3 +173,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **Screen ownership:** `HeroinfoActivity_Skills.java` (overlaid), `heroinfo_skill_list.xml`, `SkillFormRegistry.java`, `VampireSkillPanel.java`, `heroinfo_vampire_skill_panel.xml`. Overview no longer contains vampire-specific UI. Form selection is transient fragment UI state, not a save-file field.
 - No changes to Vampire XP, mastery purchasing, Anki gating, buffs, AP, or save data. Unlocks remain purchased but cannot be activated until the future abilities milestone.
 - Rollback checkpoint `checkpoint/pre-polymorphic-skills-tabs-2026-11-19`.
+
+### Dynamic Skills form tabs — verified APK
+
+- Exact compiled gameplay commit: `cfd6cab263f5ec107d67aa69acd6da47cf23c634` on canonical `main`.
+- Combat APK build and unit tests: GitHub Actions run `44546286499` **success**, APK artifact `14539783127`; exact built source artifact `14541791880`.
+- UI Playground build: run `44546286349` **success**.
+- APK ZIP validated (2,514 members) and AndroidManifest.xml checked. APK SHA-256: `df3859b786c3a67b1c0b285afe7998f443fe745490f61514d7b5a63cc2b9f001`.
+- Extracted APK: `AndorsTrail-Skills-Form-Tabs-Vampire.apk`. Device UI playtest remains outstanding; future Werewolf is an extension point only, not an enabled tab.
