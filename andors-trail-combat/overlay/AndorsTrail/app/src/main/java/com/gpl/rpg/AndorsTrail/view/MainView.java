@@ -31,6 +31,7 @@ import com.gpl.rpg.AndorsTrail.resource.tiles.TileManager;
 import com.gpl.rpg.AndorsTrail.util.Coord;
 import com.gpl.rpg.AndorsTrail.util.CoordRect;
 import com.gpl.rpg.AndorsTrail.util.Size;
+import com.gpl.rpg.AndorsTrail.util.L;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -40,11 +41,15 @@ import android.graphics.Paint;
 import android.graphics.Paint.Style;
 import android.graphics.Rect;
 import android.os.Handler;
+import android.os.Build;
+import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.widget.Toast;
 
 public final class MainView extends SurfaceView
 	implements SurfaceHolder.Callback,
@@ -59,6 +64,13 @@ public final class MainView extends SurfaceView
 	private final int tileSize;
 	private float scale;
 	private int scaledTileSize;
+	// Camera-only zoom. The game's logical tile size and sprite textures never change.
+	private static final String CAMERA_ZOOM_KEY = "map_button_camera_zoom";
+	private static final float MIN_CAMERA_ZOOM = 0.75f;
+	private static final float MAX_CAMERA_ZOOM = 2.0f;
+	private static final float CAMERA_ZOOM_STEP = 0.25f;
+	private final SharedPreferences cameraZoomPrefs;
+	private float cameraZoom;
 
 	private Size screenSizeTileCount = null;
 	private final Coord screenOffset = new Coord(); // pixel offset where the image begins
@@ -78,6 +90,11 @@ public final class MainView extends SurfaceView
 	private final int[] debugColors = {Color.MAGENTA, Color.BLUE, Color.CYAN, Color.GREEN, Color.YELLOW, Color.RED, Color.WHITE};
 	private final CoordRect p1x1 = new CoordRect(new Coord(), new Size(1,1));
 	private boolean hasSurface = false;
+	private boolean loggedBlockedMapTap = false;
+	private long lastBlockedTapNoticeTime = 0L;
+	// The full-resolution software framebuffer was expensive to redraw during
+	// movement. Hardware canvas keeps the sharp 64px hero without that CPU cost.
+	private boolean preferHardwareCanvas = Build.VERSION.SDK_INT >= 26;
 	
 	//DEBUG
 //	private Coord touchedTile = null;
@@ -122,6 +139,8 @@ public final class MainView extends SurfaceView
 		this.tileSize = world.tileManager.tileSize;
 		this.inputController = controllers.inputController;
 		this.preferences = app.getPreferences();
+		this.cameraZoomPrefs = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
+		this.cameraZoom = clampCameraZoom(cameraZoomPrefs.getFloat(CAMERA_ZOOM_KEY, 1.0f));
 
 		alternateColorFilterPaint.setStyle(Style.FILL);
 		
@@ -149,23 +168,56 @@ public final class MainView extends SurfaceView
 		return inputController.onKeyboardAction(getContext(), keyEvent, canAcceptInput()) ||  super.onKeyUp(keyCode, keyEvent);
 	}
 
+	private static float clampCameraZoom(float value) {
+		return Math.max(MIN_CAMERA_ZOOM, Math.min(MAX_CAMERA_ZOOM, value));
+	}
+
+	public boolean canZoomIn() {
+		return cameraZoom < MAX_CAMERA_ZOOM - 0.001f;
+	}
+
+	public boolean canZoomOut() {
+		return cameraZoom > MIN_CAMERA_ZOOM + 0.001f;
+	}
+
+	/** Called only from the small + and - buttons on the gameplay activity. */
+	public void adjustCameraZoom(int steps) {
+		if (steps == 0) return;
+		float next = clampCameraZoom(cameraZoom + steps * CAMERA_ZOOM_STEP);
+		if (Math.abs(next - cameraZoom) < 0.001f) return;
+		cameraZoom = next;
+		cameraZoomPrefs.edit().putFloat(CAMERA_ZOOM_KEY, next).apply();
+		// Rebuild the camera viewport and touch mapping, not the tileset.
+		if (hasSurface && getWidth() > 0 && getHeight() > 0) {
+			surfaceChanged(holder, 0, getWidth(), getHeight());
+		}
+	}
+
 	@Override
 	public void surfaceChanged(SurfaceHolder sh, int format, int w, int h) {
 		if (w <= 0 || h <= 0) return;
 
 		
-		this.scale = world.tileManager.scale;
-		this.mPaint.setFilterBitmap(scale != 1);
-		this.scaledTileSize = world.tileManager.viewTileSize;
-//		this.surfaceSize = new Size(w, h);
-		this.surfaceSize = new Size((int) (getWidth() / scale), (int) (getHeight() / scale));
+		this.scale = Math.max(0.01f, world.tileManager.scale * cameraZoom);
+		// Avoid transparent/color fringes leaking across the edges of adjacent
+		// map tiles when the camera is at fractional zoom levels.
+		this.mPaint.setFilterBitmap(false);
+		this.scaledTileSize = Math.max(1, Math.round(tileSize * scale));
+		// World-space camera dimensions remain logical 32px tiles, but render to a
+		// native-resolution Surface. Previously a reduced Surface was stretched to
+		// the view, permanently discarding 64px hero details before zooming.
+		this.surfaceSize = new Size(Math.max(1, (int) (getWidth() / scale)),
+				Math.max(1, (int) (getHeight() / scale)));
 		this.screenSizeTileCount = new Size(
-				 getWidth()  / scaledTileSize
-				,getHeight() / scaledTileSize
-			);
+				Math.max(1, (int) (getWidth() / (tileSize * scale))),
+				Math.max(1, (int) (getHeight() / (tileSize * scale)))
+		);
 		
-		if (sh.getSurfaceFrame().right != surfaceSize.width || sh.getSurfaceFrame().bottom != surfaceSize.height) {
-			sh.setFixedSize(surfaceSize.width, surfaceSize.height);
+		// Do not use logical surfaceSize as the actual framebuffer dimensions!
+		// Draw at the device's native view resolution; only the Canvas camera
+		// transform enlarges map tiles. This retains native 64x64 character detail.
+		if (sh.getSurfaceFrame().right != getWidth() || sh.getSurfaceFrame().bottom != getHeight()) {
+			sh.setFixedSize(getWidth(), getHeight());
 		}
 		
 		if (model.currentMaps.map != null) {
@@ -178,23 +230,49 @@ public final class MainView extends SurfaceView
 	@Override
 	public void surfaceCreated(SurfaceHolder sh) {
 		hasSurface = true;
+		loggedBlockedMapTap = false;
 	}
 
 	@Override
 	public void surfaceDestroyed(SurfaceHolder sh) {
 		hasSurface = false;
+		// Avoid keeping stale movement active when Android recreates the Surface.
+		inputController.onTouchCancel();
 		movingSpritesRedrawTick.stop();
 	}
 
 	@Override
 	public boolean onTouchEvent(MotionEvent event) {
-		if (!canAcceptInput()) return true;
+		if (!canAcceptInput()) {
+			if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+				String explanation = !hasSurface ? "map surface not ready"
+						: controllers.gameRoundController.getMovementBlockReason();
+				if (!loggedBlockedMapTap) {
+					L.warn("Map touch ignored: " + explanation
+							+ ", surfaceValid=" + holder.getSurface().isValid());
+					loggedBlockedMapTap = true;
+				}
+				long now = System.currentTimeMillis();
+				if (now - lastBlockedTapNoticeTime > 6000) {
+					lastBlockedTapNoticeTime = now;
+					Toast.makeText(getContext(), "Map movement blocked: "
+							+ explanation, Toast.LENGTH_LONG).show();
+				}
+			}
+			return true;
+		}
+		loggedBlockedMapTap = false;
 
 		switch (event.getAction()) {
 		case MotionEvent.ACTION_DOWN:
 		case MotionEvent.ACTION_MOVE:
-			final int tile_x = (int) Math.floor(((int)event.getX() - screenOffset.x * scale) / scaledTileSize) + mapTopLeft.x;
-			final int tile_y = (int) Math.floor(((int)event.getY() - screenOffset.y * scale) / scaledTileSize) + mapTopLeft.y;
+			// Touch coordinates use the same float camera transform as the world
+			// surface, including its centered offset and changed viewport.
+			final float deviceTileSize = tileSize * scale;
+			final int tile_x = (int) Math.floor((event.getX() - screenOffset.x * scale)
+					/ deviceTileSize) + mapTopLeft.x;
+			final int tile_y = (int) Math.floor((event.getY() - screenOffset.y * scale)
+					/ deviceTileSize) + mapTopLeft.y;
 //			touchedTile = new Coord(tile_x, tile_y);
 			if (inputController.onTouchedTile(tile_x, tile_y)) return true;
 			break;
@@ -242,23 +320,40 @@ public final class MainView extends SurfaceView
 	private void redrawArea_(CoordRect area, final List<VisualEffectAnimation> effects) {
 		if (!hasSurface) return;
 
-
 		if (!currentMap.intersects(area)) return;
 		if (!mapViewArea.intersects(area)) return;
 
-		if (shouldRedrawEverything()) {
+		if (shouldRedrawEverything() || preferHardwareCanvas) {
+			// A hardware Surface canvas presents the entire frame. Always redraw
+			// the whole visible map so stale partial regions cannot flash or leave
+			// grid-shaped seams after the camera scrolls.
 			area = mapViewArea;
 		}
 
 		calculateRedrawRect(area);
-		redrawRect.intersect(redrawClip);
+		if (!redrawRect.intersect(redrawClip)) return;
+		// The rectangle above is in logical world pixels. lockCanvas takes
+		// *physical* framebuffer pixels after camera zoom, so transform it first.
+		// Expand by two pixels to avoid edges during fractional zoom levels.
+		Rect physicalDirty = new Rect(
+				Math.max(0, (int) Math.floor(redrawRect.left * scale) - 2),
+				Math.max(0, (int) Math.floor(redrawRect.top * scale) - 2),
+				Math.min(getWidth(), (int) Math.ceil(redrawRect.right * scale) + 2),
+				Math.min(getHeight(), (int) Math.ceil(redrawRect.bottom * scale) + 2));
+		if (physicalDirty.isEmpty()) return;
 		Canvas c = null;
 		try {
-			c = holder.lockCanvas(redrawRect);
+			c = lockGameCanvas(physicalDirty);
+			if (c == null) return;
+			if (c.isHardwareAccelerated()) {
+				// Hardware mode redraws the full viewport. Clear the previous frame
+				// before painting so fractional scrolls leave no stale edge pixels.
+				c.drawColor(Color.BLACK);
+			}
 			// lockCanvas sometimes changes redrawRect, when the double-buffer has not been
 			// sufficiently filled beforehand. In those cases, we need to redraw the whole scene.
 			if (area != mapViewArea) {
-				if (isRedrawRectWholeScreen(redrawRect)) {
+				if (isRedrawRectWholeScreen(physicalDirty)) {
 					area = mapViewArea;
 				}
 			}
@@ -275,10 +370,16 @@ public final class MainView extends SurfaceView
 					yScroll = (int) (tileSize - (tileSize * (System.currentTimeMillis() - scrollStartTime) / SCROLL_DURATION));
 					yScroll = Math.max(0, Math.min(tileSize, yScroll)) * scrollVector.y;
 				}
+				int save = c.save();
+				// All map/world coordinates remain the original logical 32px grid.
+				// Scaling the physical Canvas (rather than a 32px offscreen buffer)
+				// allows a 64px avatar to rasterize at 64+ *real* screen pixels.
+				c.scale(scale, scale);
 				c.clipRect(redrawClip);
 				c.translate(screenOffset.x + xScroll, screenOffset.y + yScroll);
 				doDrawRect(c, area);
 				renderEffects(c, effects);
+				c.restoreToCount(save);
 			} }
 		} finally {
 			if (c != null) holder.unlockCanvasAndPost(c);
@@ -300,8 +401,8 @@ public final class MainView extends SurfaceView
 	private boolean isRedrawRectWholeScreen(Rect redrawRect) {
 //		if (redrawRect.width() < mapViewArea.size.width * scaledTileSize) return false;
 //		if (redrawRect.height() < mapViewArea.size.height * scaledTileSize) return false;
-		if (redrawRect.width() < mapViewArea.size.width * tileSize) return false;
-		if (redrawRect.height() < mapViewArea.size.height * tileSize) return false;
+		if (redrawRect.width() < mapViewArea.size.width * tileSize * scale) return false;
+		if (redrawRect.height() < mapViewArea.size.height * tileSize * scale) return false;
 		return true;
 	}
 
@@ -327,11 +428,26 @@ public final class MainView extends SurfaceView
 		}
 	}
 
+	/** Prefer GPU-backed Canvas on modern Android; retain API 21-25 fallback. */
+	private Canvas lockGameCanvas(Rect dirty) {
+		if (preferHardwareCanvas) {
+			try {
+				Canvas accelerated = holder.lockHardwareCanvas();
+				if (accelerated != null) return accelerated;
+			} catch (RuntimeException unsupported) {
+				// Some device drivers do not support a hardware Surface canvas.
+			}
+			preferHardwareCanvas = false;
+		}
+		return dirty == null ? holder.lockCanvas() : holder.lockCanvas(dirty);
+	}
+
 	private void clearCanvas() {
 		if (!hasSurface) return;
 		Canvas c = null;
 		try {
-			c = holder.lockCanvas();
+			c = lockGameCanvas(null);
+			if (c == null) return;
 			synchronized (holder) {
 				c.drawColor(Color.BLACK);
 			}
@@ -513,7 +629,16 @@ public final class MainView extends SurfaceView
 	
 	private void drawPlayerAppearance(Canvas canvas, int px, int py) {
 		Bitmap bitmap = world.tileManager.getPlayerAppearanceBitmap(getResources(), model.player);
-		if (bitmap != null) canvas.drawBitmap(bitmap, px, py, mPaint);
+		if (bitmap == null) return;
+		// The 64x64 hero bitmap occupies exactly one logical 32px tile.
+		// Unlike rendering to the old reduced Surface, the real-size Canvas
+		// retains original pixels at 2x zoom and avoids blurry 32px upscaling.
+		// Keep the hero sharp; preserve map texture filtering for other sprites.
+		boolean oldFiltering = mPaint.isFilterBitmap();
+		mPaint.setFilterBitmap(false);
+		canvas.drawBitmap(bitmap, null,
+				new Rect(px, py, px + tileSize, py + tileSize), mPaint);
+		mPaint.setFilterBitmap(oldFiltering);
 	}
 
 	private void drawPlayerAppearanceFromMapPosition(Canvas canvas, final CoordRect area, final Coord p) {
