@@ -92,8 +92,15 @@ public final class CombatController implements VisualEffectCompletedCallback {
 			// Stage 1 review authorizes one action; feeding must consume it.
 			if (ankiAuthorizedMode == 0) ankiAuthorizedMode = -1;
 			playerActionCompleted();
-			if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn)
+			if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn) {
 				continueMomentumOrRequestCard();
+				// Feeding is a completed combat action, just like an attack. At
+				// Momentum 2/3 the surviving review authorization must resume
+				// Auto ON instead of leaving the player to tap Attack manually.
+				// scheduleAutoAttack/runAutoAttackStep enforce the health threshold,
+				// target binding, remaining AP, and unanswered-card safety gates.
+				if (!ankiMomentumNeedsCard()) scheduleAutoAttack();
+			}
 		}
 	}
 

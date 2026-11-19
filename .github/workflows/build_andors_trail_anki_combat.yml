@@ -74,6 +74,8 @@ jobs:
           grep -q 'windowSoftInputMode="adjustResize"' andors-upstream/AndorsTrail/app/src/main/AndroidManifest.xml
           # Milestone 2: both manual feeding paths are assembled from this checkout.
           grep -q 'executeAnkiQuizFeed' "$DEST/controller/CombatController.java"
+          # A manual feed must rejoin the existing guarded auto-attack chain.
+          grep -A 39 'public void executeAnkiQuizFeed()' "$DEST/controller/CombatController.java" | grep -q 'scheduleAutoAttack()'
           grep -q 'pendingManualFeedTarget' "$DEST/controller/CombatController.java"
           grep -q 'feedOnLivingTarget' "$DEST/controller/VampirismController.java"
           grep -q 'feedOnRawMeat' "$DEST/controller/ItemController.java"

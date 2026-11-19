@@ -96,3 +96,9 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **APK SHA-256:** `b21deed513395785197d719cd4202c621211f52898874fe862a6e6c0dfe7fc80`.
 - APK zip integrity and direct Android APK format verified; on-device combat/inventory interactions still require a playtest.
 - Checkpoint: `checkpoint/pre-vampire-active-feeding-2026-11-19`.
+
+## 2026-11-19 Manual feeding → Auto Attack handoff
+
+- Fixed the Momentum 2/3 regression: a successful Anki-gated Feed now rejoins the normal automatic attack scheduling path when Auto ON, authorization, AP, target, and health safety allow it. Previously Feed only called `continueMomentumOrRequestCard()`, never `scheduleAutoAttack()`, so it could stall until Attack was tapped manually.
+- Applies only to manual feeding against living prey; once-per-enemy and BP gain unchanged. Momentum 1 still requires a new card for further actions.
+- Rollback checkpoint: `checkpoint/pre-feed-auto-attack-resume-2026-11-19`.
