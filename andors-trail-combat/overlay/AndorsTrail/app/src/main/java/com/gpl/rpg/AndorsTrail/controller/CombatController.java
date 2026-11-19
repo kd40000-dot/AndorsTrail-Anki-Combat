@@ -338,7 +338,14 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	public void exitCombat(boolean pickupLootBags) {
 		exitCombat(pickupLootBags, false);
 	}
-	public void exitCombat(boolean pickupLootBags, boolean canceledCombat) {
+ 	public void exitCombat(boolean pickupLootBags, boolean canceledCombat) {
+		// A real victory against at least one enemy while still starving earns
+		// mastery once per encounter. Escapes and canceled combat grant none.
+		if (pickupLootBags && !canceledCombat && totalExpThisFight > 0
+				&& !world.model.player.isDead()
+				&& VampirismController.isStarving(world.model.player)) {
+			VampirismController.awardMasteryXp(world, VampirismController.MASTERY_XP_STARVING_VICTORY);
+		}
 		// Stop queued attacks for this encounter, not the saved toggle.
 		autoAttackHandler.removeCallbacks(autoAttackStep);
 		fleeingWithoutAnki = false;

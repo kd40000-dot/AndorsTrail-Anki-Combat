@@ -33,6 +33,16 @@ public final class VampirismController {
     public static final String RAW_MEAT_ITEM = "meat";
     public static final int RAW_MEAT_COST = 6;
     private static final String COUNTER_BLOOD_POWER = "vampire_blood_power";
+    private static final String COUNTER_MASTERY_XP = "vampire_mastery_xp";
+    private static final String COUNTER_MASTERY_POINTS = "vampire_mastery_points";
+
+    // Cumulative XP thresholds. Progression is separate from normal character levels.
+    private static final int[] MASTERY_RANK_THRESHOLDS = { 0, 100, 250, 450, 700 };
+    private static final String[] MASTERY_RANK_NAMES = {
+            "Fledgling", "Night Stalker", "Blood Adept", "Vampire Lord", "Elder Vampire" };
+    public static final int MASTERY_XP_MANUAL_FEED = 5;
+    public static final int MASTERY_XP_KILL_FEED = 2;
+    public static final int MASTERY_XP_STARVING_VICTORY = 5;
 
     private static final String TIMER_LAST_FEED = "vampire_last_feed";
     private static final String TIMER_INFECTION = "vampire_infection_start";
@@ -76,6 +86,64 @@ public final class VampirismController {
                 (int) Math.min((long) MAX_BLOOD_POWER, (long) current + amount));
     }
 
+    /** A legacy vampire save starts at Rank 1, with zero XP and zero points. */
+    public static int getMasteryXp(WorldContext world) {
+        if (world == null || world.model == null || !isVampire(world.model.player)) return 0;
+        return Math.max(0, world.model.worldData.getCounter(COUNTER_MASTERY_XP, 0));
+    }
+
+    public static int masteryRankForXp(int totalXp) {
+        int rank = 1;
+        for (int i = 1; i < MASTERY_RANK_THRESHOLDS.length; i++) {
+            if (totalXp < MASTERY_RANK_THRESHOLDS[i]) break;
+            rank++;
+        }
+        return rank;
+    }
+
+    public static int getMasteryRank(WorldContext world) {
+        if (world == null || world.model == null || !isVampire(world.model.player)) return 0;
+        return masteryRankForXp(getMasteryXp(world));
+    }
+
+    public static String getMasteryRankName(int rank) {
+        if (rank < 1 || rank > MASTERY_RANK_NAMES.length) return "Unknown";
+        return MASTERY_RANK_NAMES[rank - 1];
+    }
+
+    public static int getMasteryPoints(WorldContext world) {
+        if (world == null || world.model == null || !isVampire(world.model.player)) return 0;
+        // Upgraded saves had no spendable points; no retroactive ranks for non-vampires.
+        return Math.max(0, world.model.worldData.getCounter(COUNTER_MASTERY_POINTS, 0));
+    }
+
+    public static int getXpToNextMasteryRank(WorldContext world) {
+        int rank = getMasteryRank(world);
+        return rank == 0 || rank >= MASTERY_RANK_THRESHOLDS.length
+                ? 0 : MASTERY_RANK_THRESHOLDS[rank];
+    }
+
+    /** Rewards only meaningful vampire actions; never produces passive/free mastery XP. */
+    public static void awardMasteryXp(WorldContext world, int reward) {
+        if (world == null || world.model == null || !isVampire(world.model.player) || reward <= 0) return;
+        int previousXp = getMasteryXp(world);
+        int nextXp = (int) Math.min(Integer.MAX_VALUE, (long) previousXp + reward);
+        if (nextXp == previousXp) return;
+        int gainedRanks = masteryRankForXp(nextXp) - masteryRankForXp(previousXp);
+        world.model.worldData.setCounter(COUNTER_MASTERY_XP, nextXp);
+        if (gainedRanks > 0) {
+            world.model.worldData.setCounter(COUNTER_MASTERY_POINTS,
+                    getMasteryPoints(world) + gainedRanks);
+            world.model.combatLog.append("Vampire Mastery increased to Rank "
+                    + masteryRankForXp(nextXp) + " (" + getMasteryRankName(masteryRankForXp(nextXp))
+                    + "). Mastery point +" + gainedRanks + ".");
+        }
+    }
+
+    public static boolean isStarving(Player player) {
+        return player != null && hasCondition(player, CONDITION_STARVING);
+    }
+
     /** Reserved for future vampire abilities; never spend on a failed check. */
     public static boolean trySpendBloodPower(WorldContext world, int amount) {
         if (amount < 0 || world == null || world.model == null || world.model.player == null
@@ -109,6 +177,8 @@ public final class VampirismController {
 
         if (!isVampire(player)) {
             world.model.worldData.setCounter(COUNTER_BLOOD_POWER, 0);
+            world.model.worldData.setCounter(COUNTER_MASTERY_XP, 0);
+            world.model.worldData.setCounter(COUNTER_MASTERY_POINTS, 0);
             clearHungerConditions(controllers, world, player);
             updateDaylightCondition(controllers, world, player);
             world.model.worldData.removeTimer(TIMER_LAST_FEED);
@@ -170,6 +240,7 @@ public final class VampirismController {
                 updateDaylightCondition(controllers, world, player);
                 controllers.actorStatsController.addActorHealth(player, 2);
                 addBloodPower(world, BLOOD_POWER_PER_FEED);
+                awardMasteryXp(world, MASTERY_XP_KILL_FEED);
                 world.model.combatLog.append("You feed on " + killedMonster.monsterType.name + ". The hunger recedes.");
             }
             return;
@@ -212,6 +283,7 @@ public final class VampirismController {
                 || !isVampire(world.model.player)) return false;
         replenishHunger(controllers, world, world.model.player);
         addBloodPower(world, MANUAL_FEED_BP);
+        awardMasteryXp(world, MASTERY_XP_MANUAL_FEED);
         world.model.combatLog.append("You feed on " + monster.monsterType.name
                 + " without killing it. Blood Power +" + MANUAL_FEED_BP + ".");
         return true;
@@ -233,6 +305,8 @@ public final class VampirismController {
         removeCondition(controllers, world, player, CONDITION_INFECTION);
         applyCondition(controllers, world, player, CONDITION_VAMPIRISM, ActorCondition.DURATION_FOREVER);
         world.model.worldData.setCounter(COUNTER_BLOOD_POWER, INITIAL_BLOOD_POWER);
+        world.model.worldData.setCounter(COUNTER_MASTERY_XP, 0);
+        world.model.worldData.setCounter(COUNTER_MASTERY_POINTS, 0);
         world.model.worldData.createTimer(TIMER_LAST_FEED);
         world.model.worldData.removeTimer(TIMER_REGEN);
         setHungerCondition(controllers, world, player, CONDITION_SATED);
