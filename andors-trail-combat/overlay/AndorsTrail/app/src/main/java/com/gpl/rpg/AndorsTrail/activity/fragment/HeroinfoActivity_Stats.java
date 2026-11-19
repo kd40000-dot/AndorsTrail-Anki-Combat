@@ -3,7 +3,6 @@ package com.gpl.rpg.AndorsTrail.activity.fragment;
 import java.util.ArrayList;
 
 import android.content.Intent;
-import android.app.AlertDialog;
 import android.content.res.Resources;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
@@ -18,7 +17,6 @@ import android.widget.TextView;
 
 import com.gpl.rpg.AndorsTrail.AndorsTrailApplication;
 import com.gpl.rpg.AndorsTrail.Dialogs;
-import com.gpl.rpg.AndorsTrail.controller.VampirismController;
 import com.gpl.rpg.AndorsTrail.R;
 import com.gpl.rpg.AndorsTrail.context.WorldContext;
 import com.gpl.rpg.AndorsTrail.model.GameStatistics;
@@ -47,13 +45,6 @@ public final class HeroinfoActivity_Stats extends Fragment {
 	private TextView heroinfo_mode;
 	private TextView heroinfo_level;
 	private TextView heroinfo_totalexperience;
-	private TextView vampireMasteryText;
-	private RangeBar vampireMasteryProgressBar;
-	private View vampireMasterySection;
-	private TextView crimsonClawsDescription;
-	private TextView predatorSensesDescription;
-	private Button crimsonClawsUnlockButton;
-	private Button predatorSensesUnlockButton;
 	private TextView basetraitsinfo_max_hp;
 	private TextView basetraitsinfo_max_ap;
 	private TextView heroinfo_base_reequip_cost;
@@ -101,19 +92,6 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		heroinfo_mode = (TextView) v.findViewById(R.id.heroinfo_mode);
 		heroinfo_level = (TextView) v.findViewById(R.id.heroinfo_level);
 		heroinfo_totalexperience = (TextView) v.findViewById(R.id.heroinfo_totalexperience);
-		vampireMasteryText = v.findViewById(R.id.heroinfo_vampire_mastery_text);
-		vampireMasteryProgressBar = v.findViewById(R.id.heroinfo_vampire_mastery_bar);
-		vampireMasteryProgressBar.init(R.drawable.ui_progress_blood, R.string.vampire_mastery_xp_label);
-		vampireMasteryProgressBar.setLargeLabel(true);
-		vampireMasterySection = v.findViewById(R.id.heroinfo_vampire_mastery_section);
-		crimsonClawsDescription = v.findViewById(R.id.heroinfo_vampire_crimson_description);
-		predatorSensesDescription = v.findViewById(R.id.heroinfo_vampire_senses_description);
-		crimsonClawsUnlockButton = v.findViewById(R.id.heroinfo_vampire_crimson_unlock);
-		predatorSensesUnlockButton = v.findViewById(R.id.heroinfo_vampire_senses_unlock);
-		crimsonClawsUnlockButton.setOnClickListener(clicked -> confirmVampireAbilityUnlock(
-				VampirismController.ABILITY_CRIMSON_CLAWS, "Crimson Claws"));
-		predatorSensesUnlockButton.setOnClickListener(clicked -> confirmVampireAbilityUnlock(
-				VampirismController.ABILITY_PREDATORS_SENSES, "Predator's Senses"));
 		actorinfo_onhiteffects = (ItemEffectsView) v.findViewById(R.id.actorinfo_onhiteffects);
 		heroinfo_basestats_table = (TableLayout) v.findViewById(R.id.heroinfo_basestats_table);
 
@@ -165,74 +143,6 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		}
 		updateTraits();
 		updateLevelup();
-		updateVampireMastery();
-	}
-
-	private void updateVampireMastery() {
-		if (vampireMasterySection == null || vampireMasteryText == null) return;
-		boolean vampire = VampirismController.isVampire(player);
-		vampireMasterySection.setVisibility(vampire ? View.VISIBLE : View.GONE);
-		if (!vampire) return;
-		int rank = VampirismController.getMasteryRank(world);
-		int xp = VampirismController.getMasteryXp(world);
-		int next = VampirismController.getXpToNextMasteryRank(world);
-		int rankStart = VampirismController.getXpForMasteryRank(rank);
-		int points = VampirismController.getMasteryPoints(world);
-		// Rank-relative progress: e.g. 120 total XP at Rank 2 = 20 / 150.
-		// At maximum rank show a filled bar instead of dividing by zero.
-		vampireMasteryProgressBar.update(next > 0 ? next - rankStart : 1,
-				next > 0 ? Math.max(0, xp - rankStart) : 1);
-		String progress = next > 0 ? xp + " / " + next + " XP to next rank"
-				: xp + " XP · Maximum rank";
-		vampireMasteryText.setText("Rank " + rank + " · "
-				+ VampirismController.getMasteryRankName(rank)
-				+ "\n" + progress + "\nMastery points: " + points
-				+ "\nSpend mastery points to unlock vampire abilities below.");
-		updateVampireAbilityRow(VampirismController.ABILITY_CRIMSON_CLAWS,
-				crimsonClawsDescription, crimsonClawsUnlockButton);
-		updateVampireAbilityRow(VampirismController.ABILITY_PREDATORS_SENSES,
-				predatorSensesDescription, predatorSensesUnlockButton);
-	}
-
-
-	private void updateVampireAbilityRow(int ability, TextView description, Button button) {
-		if (VampirismController.hasUnlockedAbility(world, ability)) {
-			description.setText("Unlocked · Combat ability coming in the next milestone");
-			button.setText("Unlocked");
-			button.setEnabled(false);
-		} else if (VampirismController.getMasteryRank(world) < VampirismController.ABILITY_MIN_RANK) {
-			description.setText("Locked · Requires Vampire Rank 2 · 1 mastery point");
-			button.setText("Rank 2");
-			button.setEnabled(false);
-		} else if (VampirismController.getMasteryPoints(world) < VampirismController.ABILITY_MASTERY_POINT_COST) {
-			description.setText("Locked · Requires 1 mastery point");
-			button.setText("No points");
-			button.setEnabled(false);
-		} else {
-			description.setText("Available · Costs 1 mastery point · Combat effect coming next");
-			button.setText("Unlock");
-			button.setEnabled(true);
-		}
-	}
-
-	private void confirmVampireAbilityUnlock(int ability, String name) {
-		if (!VampirismController.canUnlockAbility(world, ability) || getActivity() == null) {
-			updateVampireMastery();
-			return;
-		}
-		new AlertDialog.Builder(getActivity())
-				.setTitle("Unlock " + name + "?")
-				.setMessage("Spend 1 Vampire Mastery point to permanently unlock " + name
-						+ "?\\n\\nThe combat effect will be added in the next milestone. "
-						+ "This purchase cannot be undone.")
-				.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-				.setPositiveButton("Unlock", (dialog, which) -> {
-					if (VampirismController.unlockAbility(world, ability)) {
-						world.model.combatLog.append("Unlocked vampire ability: " + name + ".");
-					}
-					updateVampireMastery();
-				})
-				.show();
 	}
 
 	private void updateLevelup() {
