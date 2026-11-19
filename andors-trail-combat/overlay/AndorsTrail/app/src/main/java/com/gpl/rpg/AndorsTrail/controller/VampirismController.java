@@ -24,6 +24,7 @@ public final class VampirismController {
     public static final String CONDITION_THIRSTY = "vampire_thirsty";
     public static final String CONDITION_STARVING = "vampire_starving";
     public static final String CONDITION_DAYLIGHT = "vampire_daylight";
+    public static final String CONDITION_PREDATOR_SENSES = "vampire_predator_senses";
     public static final String ITEM_NIGHTBLOOD = "nightblood_vial";
     public static final int MAX_BLOOD_POWER = 100;
     private static final int INITIAL_BLOOD_POWER = 50;
@@ -40,6 +41,13 @@ public final class VampirismController {
     public static final int ABILITY_PREDATORS_SENSES = 2;
     public static final int ABILITY_MIN_RANK = 2;
     public static final int ABILITY_MASTERY_POINT_COST = 1;
+    public static final int CRIMSON_CLAWS_BP_COST = 15;
+    public static final int PREDATORS_SENSES_BP_COST = 10;
+    public static final int CRIMSON_CLAWS_HIT_COUNT = 3;
+    public static final int PREDATORS_SENSES_ROUNDS = 5;
+    public static final int CRIMSON_CLAWS_BONUS_DAMAGE = 2;
+    private static final String COUNTER_CRIMSON_CLAWS_CHARGES = "vampire_crimson_claws_charges";
+    private static final String COUNTER_PREDATORS_SENSES_END = "vampire_predator_senses_end";
 
     // Cumulative XP thresholds. Progression is separate from normal character levels.
     private static final int[] MASTERY_RANK_THRESHOLDS = { 0, 100, 250, 450, 700 };
@@ -210,6 +218,59 @@ public final class VampirismController {
         return true;
     }
 
+    /** Saved active effect state: at most one Crimson Claws buff and one Senses buff. */
+    public static int getCrimsonClawsCharges(WorldContext world) {
+        if (!isVampire(world.model.player)) return 0;
+        return Math.max(0, Math.min(CRIMSON_CLAWS_HIT_COUNT,
+                world.model.worldData.getCounter(COUNTER_CRIMSON_CLAWS_CHARGES, 0)));
+    }
+
+    public static int getPredatorSensesRoundsRemaining(WorldContext world) {
+        if (!isVampire(world.model.player)) return 0;
+        int end = world.model.worldData.getCounter(COUNTER_PREDATORS_SENSES_END, 0);
+        return (int) Math.max(0L, Math.min(PREDATORS_SENSES_ROUNDS,
+                (long) end - world.model.worldData.getWorldTime()));
+    }
+
+    /** Spends blood only after the quiz and action AP checks have succeeded. */
+    public static boolean activateAbility(ControllerContext controllers, WorldContext world, int ability) {
+        if (!isKnownVampireAbility(ability) || !hasUnlockedAbility(world, ability)
+                || isStarving(world.model.player)) return false;
+        int cost = ability == ABILITY_CRIMSON_CLAWS ? CRIMSON_CLAWS_BP_COST : PREDATORS_SENSES_BP_COST;
+        if (!trySpendBloodPower(world, cost)) return false;
+        if (ability == ABILITY_CRIMSON_CLAWS) {
+            world.model.worldData.setCounter(COUNTER_CRIMSON_CLAWS_CHARGES, CRIMSON_CLAWS_HIT_COUNT);
+            world.model.combatLog.append("Crimson Claws activated: three empowered hits.");
+        } else {
+            world.model.worldData.setCounter(COUNTER_PREDATORS_SENSES_END,
+                    (int) Math.min(Integer.MAX_VALUE, world.model.worldData.getWorldTime() + PREDATORS_SENSES_ROUNDS));
+            if (!hasCondition(world.model.player, CONDITION_PREDATOR_SENSES)) {
+                applyCondition(controllers, world, world.model.player, CONDITION_PREDATOR_SENSES,
+                        ActorCondition.DURATION_FOREVER);
+                controllers.actorStatsController.recalculatePlayerStats(world.model.player);
+            }
+            world.model.combatLog.append("Predator's Senses activated for five rounds.");
+        }
+        return true;
+    }
+
+    /** Called after a successful melee hit, never after a miss. */
+    public static boolean consumeCrimsonClawsHit(WorldContext world) {
+        int charges = getCrimsonClawsCharges(world);
+        if (charges <= 0) return false;
+        world.model.worldData.setCounter(COUNTER_CRIMSON_CLAWS_CHARGES, charges - 1);
+        return true;
+    }
+
+    private static void expirePredatorSensesIfNeeded(ControllerContext controllers, WorldContext world) {
+        if (getPredatorSensesRoundsRemaining(world) > 0) return;
+        if (hasCondition(world.model.player, CONDITION_PREDATOR_SENSES)) {
+            removeCondition(controllers, world, world.model.player, CONDITION_PREDATOR_SENSES);
+            controllers.actorStatsController.recalculatePlayerStats(world.model.player);
+            world.model.combatLog.append("Predator's Senses fades.");
+        }
+    }
+
     /**
      * Called once per player world round. Infection and feeding timers are stored
      * in WorldData, so they survive save/load without adding new Player fields.
@@ -236,6 +297,10 @@ public final class VampirismController {
             world.model.worldData.setCounter(COUNTER_MASTERY_XP, 0);
             world.model.worldData.setCounter(COUNTER_MASTERY_POINTS, 0);
             world.model.worldData.setCounter(COUNTER_UNLOCKED_ABILITIES, 0);
+            world.model.worldData.setCounter(COUNTER_CRIMSON_CLAWS_CHARGES, 0);
+            world.model.worldData.setCounter(COUNTER_PREDATORS_SENSES_END, 0);
+            if (hasCondition(player, CONDITION_PREDATOR_SENSES))
+                removeCondition(controllers, world, player, CONDITION_PREDATOR_SENSES);
             clearHungerConditions(controllers, world, player);
             updateDaylightCondition(controllers, world, player);
             world.model.worldData.removeTimer(TIMER_LAST_FEED);
@@ -244,6 +309,7 @@ public final class VampirismController {
         }
 
         getBloodPower(world); // Initialize the reserve for upgraded vampire saves.
+        expirePredatorSensesIfNeeded(controllers, world);
         if (!world.model.worldData.hasTimerElapsed(TIMER_LAST_FEED, 0)) {
             world.model.worldData.createTimer(TIMER_LAST_FEED);
         }
@@ -365,6 +431,8 @@ public final class VampirismController {
         world.model.worldData.setCounter(COUNTER_MASTERY_XP, 0);
         world.model.worldData.setCounter(COUNTER_MASTERY_POINTS, 0);
         world.model.worldData.setCounter(COUNTER_UNLOCKED_ABILITIES, 0);
+        world.model.worldData.setCounter(COUNTER_CRIMSON_CLAWS_CHARGES, 0);
+        world.model.worldData.setCounter(COUNTER_PREDATORS_SENSES_END, 0);
         world.model.worldData.createTimer(TIMER_LAST_FEED);
         world.model.worldData.removeTimer(TIMER_REGEN);
         setHungerCondition(controllers, world, player, CONDITION_SATED);

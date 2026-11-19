@@ -71,5 +71,18 @@
             "increaseAttackChance": -4,
             "increaseBlockChance": -3
         }
+    },
+    {
+        "id": "vampire_predator_senses",
+        "iconID": "actorconditions_1:55",
+        "name": "Predator's Senses",
+        "description": "Supernatural awareness: +8 attack chance and +5 block chance for five world rounds.",
+        "category": "blood",
+        "isPositive": 1,
+        "isStacking": 0,
+        "abilityEffect": {
+            "increaseAttackChance": 8,
+            "increaseBlockChance": 5
+        }
     }
 ]

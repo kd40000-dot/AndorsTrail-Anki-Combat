@@ -45,6 +45,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	// While the Anki combat question is unresolved, block normal player combat actions.
 	private boolean ankiQuizGateActive = false;
 	private Monster pendingManualFeedTarget = null;
+	private int pendingVampireAbility = 0;
 	private final HashSet<Monster> manuallyFedTargets = new HashSet<>();
 	// Flee mode temporarily bypasses Anki while the player chooses an escape route.
 	// The attempt itself follows the base game's AP cost, roll and turn rules.
@@ -73,12 +74,59 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	}
 
 	public boolean isManualFeedPending() { return pendingManualFeedTarget != null; }
+
+	public boolean canActivateVampireAbility(int ability) {
+		return world.model.uiSelections.isInCombat
+				&& world.model.uiSelections.isPlayersCombatTurn && !fleeingWithoutAnki
+				&& (ankiCombatSession.phase == AnkiCombatSession.Phase.IDLE
+					|| ankiCombatSession.phase == AnkiCombatSession.Phase.LOADING
+					|| ankiCombatSession.phase == AnkiCombatSession.Phase.QUESTION)
+				&& pendingManualFeedTarget == null && pendingVampireAbility == 0
+				&& VampirismController.hasUnlockedAbility(world, ability)
+				&& !VampirismController.isStarving(world.model.player)
+				&& VampirismController.getBloodPower(world) >= (ability == VampirismController.ABILITY_CRIMSON_CLAWS
+					? VampirismController.CRIMSON_CLAWS_BP_COST : VampirismController.PREDATORS_SENSES_BP_COST)
+				&& world.model.player.hasAPs(world.model.player.getAttackCost());
+	}
+
+	public boolean prepareVampireAbility(int ability) {
+		if (!canActivateVampireAbility(ability)) return false;
+		autoAttackHandler.removeCallbacks(autoAttackStep);
+		pendingVampireAbility = ability;
+		return true;
+	}
+
+	public boolean isVampireAbilityPending() { return pendingVampireAbility != 0; }
+	public int getPendingVampireAbility() { return pendingVampireAbility; }
+
+	public void executeAnkiQuizVampireAbility() {
+		int ability = pendingVampireAbility;
+		pendingVampireAbility = 0;
+		ankiQuizGateActive = false;
+		if (!world.model.uiSelections.isInCombat || !world.model.uiSelections.isPlayersCombatTurn
+				|| !VampirismController.hasUnlockedAbility(world, ability)
+				|| VampirismController.isStarving(world.model.player)) return;
+		int cost = ability == VampirismController.ABILITY_CRIMSON_CLAWS
+				? VampirismController.CRIMSON_CLAWS_BP_COST : VampirismController.PREDATORS_SENSES_BP_COST;
+		if (VampirismController.getBloodPower(world) < cost) return;
+		if (!useAPs(world.model.player.getAttackCost())) return;
+		if (VampirismController.activateAbility(controllers, world, ability)) {
+			if (ankiAuthorizedMode == 0) ankiAuthorizedMode = -1;
+			playerActionCompleted();
+			if (world.model.uiSelections.isInCombat && world.model.uiSelections.isPlayersCombatTurn) {
+				continueMomentumOrRequestCard();
+				if (!ankiMomentumNeedsCard()) scheduleAutoAttack();
+			}
+		}
+	}
+
 	public void cancelPendingManualFeed() { pendingManualFeedTarget = null; }
 
 	/** Resolved only after a successful review (or explicit no-due-cards fallback). */
 	public void executeAnkiQuizFeed() {
 		Monster target = pendingManualFeedTarget;
 		pendingManualFeedTarget = null;
+		pendingVampireAbility = 0;
 		ankiQuizGateActive = false;
 		if (!world.model.uiSelections.isInCombat || !world.model.uiSelections.isPlayersCombatTurn
 				|| target == null || target != world.model.uiSelections.selectedMonster
@@ -319,6 +367,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		if (whoseTurn != BeginTurnAs.continueLastTurn) {
 			if (!wasAlreadyInCombat) manuallyFedTargets.clear();
 			pendingManualFeedTarget = null;
+			pendingVampireAbility = 0;
 			// Monster re-engagement during an escape must not cancel flee intent.
 			if (!wasAlreadyInCombat) fleeingWithoutAnki = false;
 			resetAnkiMomentum();
@@ -351,6 +400,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		fleeingWithoutAnki = false;
 		ankiQuizGateActive = false;
 		pendingManualFeedTarget = null;
+		pendingVampireAbility = 0;
 		manuallyFedTargets.clear();
 		quizAttackEndsTurn = false;
 		resetAnkiMomentum();
@@ -530,6 +580,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 
 	public void skipAnkiQuizTurn() {
 		pendingManualFeedTarget = null;
+		pendingVampireAbility = 0;
 		if (!world.model.uiSelections.isPlayersCombatTurn) return;
 		ankiQuizGateActive = false;
         if (!useAPs(world.model.player.getAttackCost())) {
@@ -776,6 +827,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 	private void beginMonsterTurn(boolean isFirstRound) {
 		ankiQuizGateActive = false;
 		pendingManualFeedTarget = null;
+		pendingVampireAbility = 0;
 		controllers.actorStatsController.setActorMinAP(world.model.player);
 		world.model.uiSelections.isPlayersCombatTurn = false;
 		for (MonsterSpawnArea a : world.model.currentMaps.map.spawnAreas) {
@@ -1055,6 +1107,8 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		}
 		damage -= target.getDamageResistance();
 		if (damage < 0) damage = 0;
+		if (attacker == world.model.player && VampirismController.consumeCrimsonClawsHit(world))
+			damage += VampirismController.CRIMSON_CLAWS_BONUS_DAMAGE;
 		controllers.actorStatsController.removeActorHealth(target, damage);
 
 		applyAttackHitStatusEffects(attacker, target);
@@ -1112,6 +1166,7 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		// without grading it, spending AP, or starting another card.
 		fleeingWithoutAnki = true;
 		pendingManualFeedTarget = null;
+		pendingVampireAbility = 0;
 		ankiCombatSession.resetAll();
 		ankiCombatSession.bypassForCurrentTurn = true;
 		ankiQuizGateActive = false;
