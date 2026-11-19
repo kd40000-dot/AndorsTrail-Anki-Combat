@@ -62,9 +62,14 @@ At the user's request, recovery of the uncommitted vampire abilities previously 
 ## Immediate next engineering task
 
 Continue feature work from the latest verified `main` source and follow the source provenance/build validation process. No deferred vampire-ability recovery work is planned.
-## 2026-11-19 character HUD and keyboard fix
+## 2026-11-19 character HUD and keyboard fix (build verified)
 
 - Keep character portrait, HP, XP, and vampire-only BP visible above the soft keyboard using IME-aware root layout insets and `adjustResize` on MainActivity.
 - Move BP from the combat action bar (hidden during Anki prompts) into `StatusView` and `statusview.xml`. Refresh at turn transitions and after kills.
 - Preserve native RangeBar styling, gameplay HUD positions, and the persistent source-build safety checks.
 - Rollback checkpoint: `checkpoint/pre-statusbar-keyboard-bp-fix-2026-11-19`.
+
+- Exact gameplay commit: `2307352c824db6aa306a0811fd2349f5e956cfbc`.
+- Combat run `44500698247` succeeded (tests plus APK verification), APK artifact `14517655929`, exact source artifact `14517641376`.
+- UI Playground run `44500698254` succeeded.
+- IME behavior is code/build verified but still needs on-device confirmation with the user's Vietnamese keyboard.
