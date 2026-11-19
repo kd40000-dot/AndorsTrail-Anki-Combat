@@ -1,6 +1,5 @@
 package com.gpl.rpg.AndorsTrail.activity;
 
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -86,23 +85,16 @@ public final class VampireSkillInfoActivity extends AndorsTrailBaseActivity {
 
         Button action = findViewById(R.id.skillinfoinfo_action);
         action.setEnabled(VampirismController.canUnlockAbility(world, ability));
-        action.setOnClickListener(v -> confirmUnlock(name));
-    }
-
-    private void confirmUnlock(String name) {
-        if (!VampirismController.canUnlockAbility(world, ability)) return;
-        new AlertDialog.Builder(this)
-                .setTitle("Unlock " + name + "?")
-                .setMessage("Spend 1 Vampire Mastery point to permanently unlock "
-                        + name + "?\n\nThe power becomes available from the combat Powers menu.")
-                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-                .setPositiveButton("Unlock", (dialog, which) -> {
-                    if (VampirismController.unlockAbility(world, ability)) {
-                        world.model.combatLog.append("Unlocked vampire ability: " + name + ".");
-                        setResult(RESULT_OK);
-                        finish();
-                    }
-                })
-                .show();
+        // The native Human skill dialog applies a level-up directly from
+        // skillinfoinfo_action. Use the same flow for Vampire skills instead
+        // of stacking a platform AlertDialog on top of the game-themed popup.
+        // unlockAbility re-checks rank, points and ownership atomically.
+        action.setOnClickListener(v -> {
+            if (VampirismController.unlockAbility(world, ability)) {
+                world.model.combatLog.append("Unlocked vampire ability: " + name + ".");
+                setResult(RESULT_OK);
+                finish();
+            }
+        });
     }
 }
