@@ -66,6 +66,7 @@ jobs:
           grep -q 'statusview_blood_power' andors-upstream/AndorsTrail/res/layout/statusview.xml
           # Mastery XP bar must follow current-rank progress, not lifetime XP.
           grep -q 'heroinfo_vampire_mastery_bar' andors-upstream/AndorsTrail/res/layout/heroinfo_stats.xml
+          ! test -e andors-upstream/AndorsTrail/res/layout/heroinfo_vampire_skill_panel.xml
           # Human skills retain their original adapters/filters; form tabs are dynamic.
           grep -q 'SkillFormRegistry.availableForms' "$DEST/activity/fragment/HeroinfoActivity_Skills.java"
           grep -q 'selectedSkillCategory' "$DEST/activity/fragment/HeroinfoActivity_Skills.java"
