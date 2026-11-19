@@ -125,3 +125,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Combat APK artifact `14524949465`; exact built-source archive `14524969552` from the same SHA.
 - APK tested as ZIP with 2,513 members; SHA-256 `5fa56b5d13a1750b61e328c3495cb51bf66f313639eccced55de8c24e37c8fba`.
 - In-game progression/UI still needs a device-level playtest. Milestones 3B (unlock purchasing) and 3C (first powers) are **not yet implemented**.
+
+### Mastery 3A successful Android builds
+
+- Canonical gameplay source `6c9542566353d3ec317b85b96a1e5633d428358e`; the following GitHub Actions runs built from this exact SHA.
+- Combat build and unit tests: run `44516907532` **success**, APK artifact `14524949465`, exact compiled-source archive `14524969552`.
+- UI Playground build: run `44516907356` **success**.
+- Extracted APK integrity verified; SHA-256 `5fa56b5d13a1750b61e328c3495cb51bf66f313639eccced55de8c24e37c8fba`.
+- Device gameplay validation outstanding. Neither active powers nor skill-purchase controls are in 3A; those are separate milestones.
