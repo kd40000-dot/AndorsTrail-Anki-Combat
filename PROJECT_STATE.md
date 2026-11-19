@@ -163,3 +163,5 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Combat build and regression tests: GitHub Actions run `44537175489` **success**; APK artifact `14535827939`; exact compiled-source archive `14537335605`.
 - UI Playground build: run `44537175552` **success**.
 - Purchase requirements and confirmations are compiled, with saved bitmask plus save/load and eligibility tests. The unlocked effects remain intentionally inactive until 3C. Device UI interaction still requires a playtest.
+
+- Verified APK archive integrity (2,513 APK members), SHA-256 `0e3f83489b3c32eeec21e48a0786deb579dec150a20d1ced6d4f43bb6eb62b2e`. Android archive extracted as `AndorsTrail-Vampire-Ability-Unlock-Interface.apk`.
