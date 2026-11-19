@@ -63,6 +63,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	private final Button fleeButton;
 	private final ImageButton monsterInfo;
 	private final Button autoAttackButton;
+	private final Button vampireFeedButton;
 	private final RangeBar monsterHealth;
 	private final ImageButton monsterConditionsButton;
 	private final RelativeLayout activeConditionsBar;
@@ -194,6 +195,17 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 			refreshAutoAttackButton();
 		});
 		refreshAutoAttackButton();
+		vampireFeedButton = findViewById(R.id.combatview_feed);
+		vampireFeedButton.setOnClickListener(clicked -> {
+			Monster target = world.model.uiSelections.selectedMonster;
+			if (!controllers.combatController.prepareManualFeed(target)) return;
+			refreshManualFeedButton();
+			if (ankiSession.bypassForCurrentTurn) {
+				controllers.combatController.executeAnkiQuizFeed();
+			} else {
+				loadAnkiCardForPlayerTurn();
+			}
+		});
 		monsterInfo = (ImageButton) findViewById(R.id.combatview_monsterinfo);
 		monsterInfo.setOnClickListener(new OnClickListener() {
 			@Override
@@ -598,6 +610,8 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 				|| controllers.combatController.isFleeingWithoutAnki()) return;
 		if (ankiSession.bypassForCurrentTurn) {
 			controllers.combatController.setAnkiQuizGateActive(false);
+			if (controllers.combatController.isManualFeedPending())
+				controllers.combatController.executeAnkiQuizFeed();
 			ankiQuiz.setVisibility(View.GONE);
 			actionBar.setVisibility(View.VISIBLE);
 			return;
@@ -856,7 +870,8 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		String mode = stage == 0 ? "Action" : stage == 1 ? "Turn" : "Enemy";
 		String progress = stage < 2 ? " (" + streak + "/3)" : "";
 		momentumStageLabel.setText("M" + (stage + 1));
-		momentumQuizStageLabel.setText("Momentum " + (stage + 1) + " · " + mode + progress);
+		momentumQuizStageLabel.setText((controllers.combatController.isManualFeedPending() ? "Feeding · " : "")
+				+ "Momentum " + (stage + 1) + " · " + mode + progress);
 		momentumStageLabel.setContentDescription("Momentum stage " + (stage + 1) + ", " + mode + progress);
 	}
 
@@ -1095,7 +1110,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 
 		if (!world.model.uiSelections.isInCombat) return;
 		if (shouldAttack) {
-			controllers.combatController.executeAnkiQuizAttack();
+			if (controllers.combatController.isManualFeedPending())
+				controllers.combatController.executeAnkiQuizFeed();
+			else controllers.combatController.executeAnkiQuizAttack();
 		} else if (world.model.uiSelections.isPlayersCombatTurn) {
 			controllers.combatController.skipAnkiQuizTurn();
 		}
@@ -1224,6 +1241,9 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		hideAnkiKeyboardAndClearFocus();
 		actionBar.setVisibility(View.VISIBLE);
 		setRatingButtonsEnabled(true);
+		// No due cards: authorize the requested feed using normal combat rules.
+		if (controllers.combatController.isManualFeedPending())
+			controllers.combatController.executeAnkiQuizFeed();
 		if (message != null && !message.isEmpty()) {
 			Toast.makeText(getContext(), message + " Normal combat enabled.", Toast.LENGTH_LONG).show();
 		}
@@ -1237,6 +1257,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	
 	private void updateTurnInfo(Monster currentActiveMonster) {
 		refreshMomentumStageIndicator();
+		refreshManualFeedButton();
 		if (currentActiveMonster != null) {
 			ankiQuiz.setVisibility(View.GONE);
 			ankiFlee.setVisibility(View.GONE);
@@ -1260,6 +1281,11 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 		playerAPBar.update(player.getMaxAP(), player.getCurrentAP());
 		updateAttackMoveButtonText();
 	}
+	private void refreshManualFeedButton() {
+		vampireFeedButton.setVisibility(controllers.combatController.canManuallyFeed(
+				world.model.uiSelections.selectedMonster) ? View.VISIBLE : View.GONE);
+	}
+
 	private void refreshAutoAttackButton() {
 		boolean enabled = controllers.combatController.isAutoAttackEnabled();
 		autoAttackButton.setText(enabled ? "Auto\nON" : "Auto\nOFF");
@@ -1268,6 +1294,7 @@ public final class CombatView extends RelativeLayout implements CombatSelectionL
 	}
 
 	private void updateSelectedMonster(Monster selectedMonster) {
+		refreshManualFeedButton();
 		if (currentMonster != null && currentMonster == selectedMonster) return;
 
 		attackMoveButton.setEnabled(true);
