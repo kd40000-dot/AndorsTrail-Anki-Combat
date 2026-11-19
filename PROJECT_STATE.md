@@ -102,3 +102,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Fixed the Momentum 2/3 regression: a successful Anki-gated Feed now rejoins the normal automatic attack scheduling path when Auto ON, authorization, AP, target, and health safety allow it. Previously Feed only called `continueMomentumOrRequestCard()`, never `scheduleAutoAttack()`, so it could stall until Attack was tapped manually.
 - Applies only to manual feeding against living prey; once-per-enemy and BP gain unchanged. Momentum 1 still requires a new card for further actions.
 - Rollback checkpoint: `checkpoint/pre-feed-auto-attack-resume-2026-11-19`.
+
+### Feed-to-Auto-Attack fix — verified build
+
+- Gameplay commit `868596772271d6d83b1d2127ff02d9c7231e9e97` on canonical `main`. Auto ON resumes after manual feeding at Momentum 2/3 with existing authorization, AP, selected target, health threshold and Anki gating intact.
+- Combat build/test run `44513312140` succeeded. APK artifact `14523783087` and exact build-source archive `14523269199`.
+- UI Playground run `44513312080` succeeded.
+- Verified ZIP integrity and extracted APK format. APK SHA-256: `94e0d4544661759b8070c4d0f8452d237526f35e45468481fe52f006f102b41f`. Device-level playtest is still required to confirm interaction timing.
+- Rollback checkpoint: `checkpoint/pre-feed-auto-attack-resume-2026-11-19`.
