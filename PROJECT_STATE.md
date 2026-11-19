@@ -228,3 +228,14 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **UI Playground build:** run `44583052962` **success**.
 - **Extracted APK:** `AndorsTrail-Vampire-Powers-Milestone3C.apk`, 117 MB, Android APK signature/archive validated, SHA-256 `3fcbb8b13cff3eadb3eeb17aae6d3cb4dca0737456688c5b80a8c35b8c1460da`.
 - Device interactions remain to be playtested, particularly: correct/incorrect Anki activation, no-due-card fallback, charge reduction on hit versus miss, senses expiry/recast, and autoattack handoff. GitHub builds do not constitute on-device confirmation.
+
+## 2026-11-19 Vampire skill purchase uses native Level up UI
+
+- Removed the extra Android `AlertDialog` shown after tapping **Level up** on a Vampire skill. Regular Human skills do not show a second confirmation; Vampire mastery unlocks now use their existing native `skill_info_view` Level up / Close flow directly.
+- `VampirismController.unlockAbility` remains the single guarded purchase transaction: Rank 2, one unspent point, once-only purchase, and persistent counters are unchanged. The native detail dialog still explains that spending is permanent and cannot be refunded.
+- No changes to the main skill list, Vampire powers, AP, Anki gates, combat buffs, or save data.
+- Source checkpoint: `checkpoint/before-vampire-native-skill-ui-2026-11-19`.
+- Gameplay change commit `af07760d76462497b6eae0ec23b0994824733139`; canonical build head `9c06869cbafe03545c2397e06e6db9869224bc99` includes workflow guard updates only.
+- Main game GitHub Actions run `44583945649` **success**, APK artifact `14561246172`, exact compiled-source archive `14561281163`; UI Playground run `44583945525` **success**.
+- Extracted APK `AndorsTrail-AnkiCombat-Native-Vampire-Skills.apk` (122,426,379 bytes), ZIP verified, JAR signature verified, SHA-256 `2cb14a1d5cdfe5ec78c384f52b6b275f75066daaa80d0df23cd813ebc46615a7`; digest matches the workflow's APK SHA-256.
+- Native UI and upgrade behavior require user device verification.
