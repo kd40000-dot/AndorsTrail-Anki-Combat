@@ -117,6 +117,12 @@ public final class VampirismController {
         return Math.max(0, world.model.worldData.getCounter(COUNTER_MASTERY_POINTS, 0));
     }
 
+    /** Total XP threshold at the start of a particular vampire rank. */
+    public static int getXpForMasteryRank(int rank) {
+        if (rank < 1) return 0;
+        return MASTERY_RANK_THRESHOLDS[Math.min(rank, MASTERY_RANK_THRESHOLDS.length) - 1];
+    }
+
     public static int getXpToNextMasteryRank(WorldContext world) {
         int rank = getMasteryRank(world);
         return rank == 0 || rank >= MASTERY_RANK_THRESHOLDS.length

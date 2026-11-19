@@ -69,6 +69,11 @@ jobs:
           grep -q 'addBloodPower(world, BLOOD_POWER_PER_FEED)' "$DEST/controller/VampirismController.java"
           grep -q 'updateBloodPower()' "$DEST/view/StatusView.java"
           grep -q 'statusview_blood_power' andors-upstream/AndorsTrail/res/layout/statusview.xml
+          # Mastery XP bar must follow current-rank progress, not lifetime XP.
+          grep -q 'heroinfo_vampire_mastery_bar' andors-upstream/AndorsTrail/res/layout/heroinfo_stats.xml
+          grep -q 'vampireMasteryProgressBar.update' "$DEST/activity/fragment/HeroinfoActivity_Stats.java"
+          grep -q 'getXpForMasteryRank' "$DEST/controller/VampirismController.java"
+          grep -q 'vampire_mastery_xp_label' andors-upstream/AndorsTrail/res/values/anki_vampire_blood_power.xml
           ! grep -q 'combatview_blood_power' andors-upstream/AndorsTrail/res/layout/combatview.xml
           grep -q 'WindowInsets.Type.ime()' "$DEST/activity/MainActivity.java"
           grep -q 'windowSoftInputMode="adjustResize"' andors-upstream/AndorsTrail/app/src/main/AndroidManifest.xml

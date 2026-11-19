@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="vampire_blood_power">BP</string>
+    <string name="vampire_mastery_xp_label">Mastery XP</string>
 </resources>

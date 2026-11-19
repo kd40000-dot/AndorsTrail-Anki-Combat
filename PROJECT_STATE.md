@@ -133,3 +133,10 @@ Continue feature work from the latest verified `main` source and follow the sour
 - UI Playground build: run `44516907356` **success**.
 - Extracted APK integrity verified; SHA-256 `5fa56b5d13a1750b61e328c3495cb51bf66f313639eccced55de8c24e37c8fba`.
 - Device gameplay validation outstanding. Neither active powers nor skill-purchase controls are in 3A; those are separate milestones.
+
+## 2026-11-19 Vampire Mastery XP progress bar
+
+- Added a native, crimson-themed RangeBar inside the Overview → Vampire Mastery section, matching the character HP/XP/AP progress-bar styling.
+- The bar shows **XP earned within the current rank**, not all-time XP. At Rank 2 with 120 total Mastery XP it shows 20/150; at maximum rank it displays a full bar. Existing text continues to show total Mastery XP and threshold.
+- Vampire-only visibility remains controlled by the existing section. No new powers, unlocks, combat changes, or save-format changes.
+- Rollback checkpoint: `checkpoint/pre-vampire-mastery-xp-bar-2026-11-19`.

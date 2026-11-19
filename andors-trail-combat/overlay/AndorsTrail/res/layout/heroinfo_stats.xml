@@ -88,6 +88,14 @@
                     android:layout_height="wrap_content"
                     android:padding="10dp"
                     android:textSize="15sp" />
+
+                <com.gpl.rpg.AndorsTrail.view.RangeBar
+                    android:id="@+id/heroinfo_vampire_mastery_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:layout_marginRight="8dp"
+                    android:layout_marginBottom="8dp" />
             </LinearLayout>
 
             <LinearLayout

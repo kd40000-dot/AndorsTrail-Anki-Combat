@@ -47,6 +47,7 @@ public final class HeroinfoActivity_Stats extends Fragment {
 	private TextView heroinfo_level;
 	private TextView heroinfo_totalexperience;
 	private TextView vampireMasteryText;
+	private RangeBar vampireMasteryProgressBar;
 	private View vampireMasterySection;
 	private TextView basetraitsinfo_max_hp;
 	private TextView basetraitsinfo_max_ap;
@@ -96,6 +97,9 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		heroinfo_level = (TextView) v.findViewById(R.id.heroinfo_level);
 		heroinfo_totalexperience = (TextView) v.findViewById(R.id.heroinfo_totalexperience);
 		vampireMasteryText = v.findViewById(R.id.heroinfo_vampire_mastery_text);
+		vampireMasteryProgressBar = v.findViewById(R.id.heroinfo_vampire_mastery_bar);
+		vampireMasteryProgressBar.init(R.drawable.ui_progress_blood, R.string.vampire_mastery_xp_label);
+		vampireMasteryProgressBar.setLargeLabel(true);
 		vampireMasterySection = v.findViewById(R.id.heroinfo_vampire_mastery_section);
 		actorinfo_onhiteffects = (ItemEffectsView) v.findViewById(R.id.actorinfo_onhiteffects);
 		heroinfo_basestats_table = (TableLayout) v.findViewById(R.id.heroinfo_basestats_table);
@@ -159,7 +163,12 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		int rank = VampirismController.getMasteryRank(world);
 		int xp = VampirismController.getMasteryXp(world);
 		int next = VampirismController.getXpToNextMasteryRank(world);
+		int rankStart = VampirismController.getXpForMasteryRank(rank);
 		int points = VampirismController.getMasteryPoints(world);
+		// Rank-relative progress: e.g. 120 total XP at Rank 2 = 20 / 150.
+		// At maximum rank show a filled bar instead of dividing by zero.
+		vampireMasteryProgressBar.update(next > 0 ? next - rankStart : 1,
+				next > 0 ? Math.max(0, xp - rankStart) : 1);
 		String progress = next > 0 ? xp + " / " + next + " XP to next rank"
 				: xp + " XP · Maximum rank";
 		vampireMasteryText.setText("Rank " + rank + " · "
