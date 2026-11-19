@@ -1,7 +1,26 @@
-# Andor's Trail + Anki Combat Integration
+# Andor's Trail + Anki Combat — canonical source
 
-Standalone home for the Andor's Trail / Anki combat integration and UI/equipment experiments previously developed on branches of `Anki-Android`.
+**Start here in every new ChatGPT / AI coding session.** The authoritative game integration lives in this repository, not in an AnkiDroid snapshot.
 
-The original pre-split branch tips remain preserved in `kd40000-dot/Anki-Android` under `backup-pre-cleanup-2026-10-04--*`.
+## Source of truth
 
-Current imported source: `chatgpt/andors-trail-anki-ui-playground` at `f2269609e7b7ae2248b7aa0d70e75f3281cb6b7c`.
+- Game repository: `kd40000-dot/AndorsTrail-Anki-Combat`
+- Canonical development branch: **`main` after the recovery branch is validated and promoted**. Until then use `chatgpt/recover-nov9-plus-no-starvation-2026-11-19`.
+- Working source: `andors-trail-combat/overlay/AndorsTrail/`. GitHub Actions checks out its own exact commit and copies this overlay onto the upstream Andor's Trail checkout. **No separate historic Andor's Trail integration from `Anki-Android` may be used.**
+- AnkiDroid is a separate provider app. Its source is `kd40000-dot/Anki-Android` / `chatgpt/typed-retry-andors-provider`. Never substitute this for the game repository.
+- Build source provenance, exact source archive, and APK artifacts are uploaded by GitHub Actions.
+
+## Build safety policy
+
+1. Read this README and [PROJECT_STATE.md](PROJECT_STATE.md) first. Check HEAD, branches, recent commits and workflows before modifying or building.
+2. Make changes to the active canonical game overlay. Do not revert to, checkout, copy, or pin `c2a148e5c35a4bb70a1beb407be4787947759381` (October 15 game snapshot).
+3. Keep all relevant game files in **this repository**, including new vampire classes, abilities, resources, UI and tests. Do not leave features only in a generated APK, temporary worktree, another chat, or separate unmerged branch.
+4. Use a checkpoint branch before risky changes; merge/promote successful changes into `main`. At every successful feature milestone, update [PROJECT_STATE.md](PROJECT_STATE.md), test guards and the canonical build. Never mark a missing feature as confirmed.
+5. Verify *the source actually included in the built APK*, not just what a branch contains. Refuse to call a build 'latest/full' unless all features expected in PROJECT_STATE are present. Compare exact build-source artifact when uncertain.
+6. Never infer that a commit date or a successful GitHub build means feature completeness. The latest previously **installed/tested** user APK can have newer features than GitHub if code was never committed.
+
+## Current recovery caveat
+
+The November 9 checkpoint restores Momentum, persistent Auto Attack, fleeing and the silent no-Anki-cards-due fallback. The November 19 starvation change removes HP drain while preserving hunger debuffs. **Vampire Bite and Blood Guard were reported present in a later APK, but their source has not yet been located/verified in accessible GitHub history.** Do not call this recovery a full restoration until those abilities are recovered and validated.
+
+See [PROJECT_STATE.md](PROJECT_STATE.md) for exact handoff notes, regressions and next action.
