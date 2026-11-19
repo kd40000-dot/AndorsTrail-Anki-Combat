@@ -80,8 +80,9 @@ jobs:
           grep -q 'COUNTER_UNLOCKED_ABILITIES' "$DEST/controller/VampirismController.java"
           grep -q 'mayUnlockAbility' "$DEST/controller/VampirismController.java"
           grep -q 'unlockAbility(WorldContext world' "$DEST/controller/VampirismController.java"
-          grep -q 'confirmUnlock' "$DEST/activity/VampireSkillInfoActivity.java"
-          grep -q 'combat Powers menu' "$DEST/activity/VampireSkillInfoActivity.java"
+          grep -q 'action.setOnClickListener' "$DEST/activity/VampireSkillInfoActivity.java"
+          ! grep -q 'new AlertDialog.Builder' "$DEST/activity/VampireSkillInfoActivity.java"
+          grep -q 'Powers menu during combat' "$DEST/activity/VampireSkillInfoActivity.java"
           grep -q 'R.drawable.ui_icon_vampire_claws' "$DEST/view/VampireSkillPanel.java"
           grep -q 'R.drawable.ui_icon_vampire_senses' "$DEST/view/VampireSkillPanel.java"
           grep -q 'abilityPurchasesRequireRankPointsAndNoDuplicate' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
