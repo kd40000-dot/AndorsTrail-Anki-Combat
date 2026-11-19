@@ -3,7 +3,7 @@ name: Build Andor's Trail UI Playground APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'chatgpt/momentum-hp-safety-checkpoint-2026-10-31']
+    branches: [main, 'chatgpt/recover-nov9-plus-no-starvation-2026-11-19']
     paths:
       - 'andors-trail-combat/overlay/**'
       - '.github/workflows/build_andors_trail_ui_playground.yml'
@@ -28,14 +28,6 @@ jobs:
             andors-trail-combat
             tools
 
-      - name: Checkout maintained October 15 game integration
-        uses: actions/checkout@v5
-        with:
-          repository: kd40000-dot/Anki-Android
-          ref: c2a148e5c35a4bb70a1beb407be4787947759381
-          path: stable-integration
-          sparse-checkout: andors-trail-combat
-
       - name: Checkout pinned Andor's Trail upstream
         uses: actions/checkout@v5
         with:
@@ -46,9 +38,12 @@ jobs:
 
       - name: Apply combat integration overlay
         run: |
-          # Full latest known working integration; do NOT use the stale October 4 overlay.
-          cp -a stable-integration/andors-trail-combat/overlay/. andors-upstream/
-          # Keep the working baseline Dialogs implementation unchanged; patch gameplay focus only.
+          # Canonical game integration is the overlay checked out from THIS commit.
+          # Never pull or pin an old overlay from Anki-Android.
+          test -s andors-trail-combat/overlay/AndorsTrail/res/raw/actorconditions_vampirism.json
+          test -s andors-trail-combat/overlay/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail/controller/VampirismController.java
+          cp -a andors-trail-combat/overlay/. andors-upstream/
+          # All game overlay files are checked in here; no historical baseline.
           BASE=andors-trail-combat/overlay/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
           DEST=andors-upstream/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
           cp "$BASE/activity/MainActivity.java" "$DEST/activity/MainActivity.java"
@@ -102,7 +97,7 @@ jobs:
           mkdir -p build-provenance
           printf 'integration_repository=kd40000-dot/AndorsTrail-Anki-Combat\n' > build-provenance/build-info.txt
           printf 'integration_commit=%s\n' "$GITHUB_SHA" >> build-provenance/build-info.txt
-          printf 'maintained_integration_commit=c2a148e5c35a4bb70a1beb407be4787947759381\n' >> build-provenance/build-info.txt
+          printf 'game_overlay_source=canonical_git_checkout\n' >> build-provenance/build-info.txt
           printf 'upstream_commit=0dfa1f63ea6d944df2c6d34e641000c09d3e917e\n' >> build-provenance/build-info.txt
           (cd andors-upstream && git status --short) > build-provenance/overlay-status.txt
           tar -czf build-provenance/complete-build-source.tar.gz -C andors-upstream AndorsTrail
