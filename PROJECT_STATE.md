@@ -156,3 +156,10 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Unlocks stored in a namespaced bitmask integer counter (`vampire_unlocked_abilities`) inside the existing serialized `WorldData` map. Transformation and non-vampire reset clear the counter. Save/load test expanded and a pure eligibility regression test added.
 - **Important scope boundary:** the unlocks are saved choices for the future ability implementation. Crimson Claws and Predator's Senses have **no combat effects or activation controls** in Milestone 3B. The purchase confirmation and purchased state explicitly disclose this.
 - Rollback: `checkpoint/pre-vampire-ability-unlock-ui-2026-11-19`. Gameplay/Anki behaviors unchanged.
+
+### Milestone 3B verified build and provenance
+
+- Gameplay commit: `2455743d1cd98404ef1f3d95fd1055d67ba44a65` on canonical `main`.
+- Combat build and regression tests: GitHub Actions run `44537175489` **success**; APK artifact `14535827939`; exact compiled-source archive `14537335605`.
+- UI Playground build: run `44537175552` **success**.
+- Purchase requirements and confirmations are compiled, with saved bitmask plus save/load and eligibility tests. The unlocked effects remain intentionally inactive until 3C. Device UI interaction still requires a playtest.
