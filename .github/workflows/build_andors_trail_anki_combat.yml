@@ -24,14 +24,6 @@ jobs:
       - name: Checkout integration files
         uses: actions/checkout@v5
 
-      - name: Checkout maintained October 15 game integration
-        uses: actions/checkout@v5
-        with:
-          repository: kd40000-dot/Anki-Android
-          ref: c2a148e5c35a4bb70a1beb407be4787947759381
-          path: stable-integration
-          sparse-checkout: andors-trail-combat
-
       - name: Checkout pinned Andor's Trail upstream
         uses: actions/checkout@v5
         with:
@@ -41,14 +33,17 @@ jobs:
 
       - name: Apply combat integration overlay
         run: |
-          # Full latest known working integration; do NOT use the stale October 4 overlay.
-          cp -a stable-integration/andors-trail-combat/overlay/. andors-upstream/
-          # Apply only the three tightly-scoped tracked-pause fixes from this repo.
+          # Canonical game integration is the overlay checked out from THIS commit.
+          # Never pull or pin an old overlay from Anki-Android.
+          test -s andors-trail-combat/overlay/AndorsTrail/res/raw/actorconditions_vampirism.json
+          test -s andors-trail-combat/overlay/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail/controller/VampirismController.java
+          cp -a andors-trail-combat/overlay/. andors-upstream/
+          # Verify maintained gameplay in the canonical overlay.
           BASE=andors-trail-combat/overlay/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
           DEST=andors-upstream/AndorsTrail/app/src/main/java/com/gpl/rpg/AndorsTrail
           # Explicitly layer the November 19 starvation fix onto the November 9 gameplay.
           cp "$BASE/controller/VampirismController.java" "$DEST/controller/VampirismController.java"
-          # Keep Dialogs.java paired with the pinned integration MainActivity.
+          # Keep dialogs and activities together from the same checkout.
           cp "$BASE/activity/MainActivity.java" "$DEST/activity/MainActivity.java"
           cp "$BASE/controller/GameRoundController.java" "$DEST/controller/GameRoundController.java"
           cp "$BASE/controller/CombatController.java" "$DEST/controller/CombatController.java"
@@ -126,7 +121,7 @@ jobs:
         run: |
           mkdir -p build-provenance
           printf 'integration_commit=%s\n' "$GITHUB_SHA" > build-provenance/build-info.txt
-          printf 'baseline_commit=c2a148e5c35a4bb70a1beb407be4787947759381\n' >> build-provenance/build-info.txt
+          printf 'game_overlay_source=canonical_git_checkout\n' >> build-provenance/build-info.txt
           printf 'upstream_commit=0dfa1f63ea6d944df2c6d34e641000c09d3e917e\n' >> build-provenance/build-info.txt
           tar -czf build-provenance/complete-build-source.tar.gz -C andors-upstream AndorsTrail
           sha256sum build-provenance/complete-build-source.tar.gz > build-provenance/source-sha256.txt
