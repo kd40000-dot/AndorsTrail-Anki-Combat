@@ -273,3 +273,10 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **UI Playground:** GitHub Actions run `44630506692` **success**, same gameplay commit.
 - **APK:** `AndorsTrail-Vampire-Powers-Merged-Status-Icons.apk`, 122,428,620 bytes, artifact ZIP integrity checked, Android APK ZIP integrity checked (2,516 members), AndroidManifest.xml present, JAR signature verified via `jarsigner`; SHA-256 `3c35b53e0f6bb59e8b3d5d55a5ee16f45c658a2904b0f10a64fdc08166f5ec2a`.
 - New screenshot-driven UI and runtime effects **still need physical device validation**: new Powers slot and Feed option, Crimson Claws 3→2→1 successful-hit icon, Senses 5-round icon, legacy charged save migration, reactivation, and Anki-gated feeding/abilities. CI success verifies compilation/regressions but not game look-and-feel or Android interactions.
+
+## 2026-11-19 Vampire power status icon size + number style parity
+
+- User screenshot confirms that the earlier custom `VampireConditionIconDrawable` rendered the native 40dp vector too large and used a non-native black number badge. Both active-power icons now **rasterize the existing crimson vector drawable to `TileManager.tileSize`** and call `TileManager.setImageViewTile(..., Bitmap, false, null, duration)`, exactly the same sizing, density scaling and `TextDrawable.Align.BOTTOM_RIGHT` numeral overlay used by every normal actor condition. `R.string.actorcondition_icon_duration` supplies the native formatted count.
+- Crimson Claws counts remaining successful hits, Predator's Senses counts remaining world rounds. No changes to activation, BP, AP, Momentum, condition durations, or save persistence.
+- Removed the obsolete custom `VampireConditionIconDrawable.java` renderer. Both workflows now enforce native size and native countdown text path and fail if the old renderer returns.
+- Rollback: `checkpoint/pre-native-vampire-status-icon-dimensions-2026-11-19`.

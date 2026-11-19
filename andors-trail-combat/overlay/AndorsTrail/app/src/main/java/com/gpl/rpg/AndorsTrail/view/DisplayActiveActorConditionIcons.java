@@ -5,6 +5,9 @@ import java.util.ArrayList;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.Animation.AnimationListener;
@@ -284,21 +287,37 @@ public final class DisplayActiveActorConditionIcons implements ActorConditionLis
 			image.setVisibility(View.VISIBLE);
 		}
 
+		/**
+		 * Rasterize the exact crimson Skills/Powers vector at the game's native
+		 * 32px condition-tile resolution, then let TileManager do all sizing,
+		 * density scaling and the BOTTOM_RIGHT numeral overlay. No custom badge
+		 * typography or 40dp status icon is needed.
+		 */
+		private void setVampirePowerIcon(int iconResource, int remaining) {
+			Context ctx = androidContext.get();
+			if (ctx == null) return;
+			int tileSize = Math.max(1, tileManager.tileSize);
+			Bitmap icon = Bitmap.createBitmap(tileSize, tileSize, Bitmap.Config.ARGB_8888);
+			Canvas canvas = new Canvas(icon);
+			Drawable vector = res.getDrawable(iconResource);
+			vector.setBounds(0, 0, tileSize, tileSize);
+			vector.draw(canvas);
+			String count = res.getString(R.string.actorcondition_icon_duration, remaining);
+			tileManager.setImageViewTile(ctx, image, icon, false, null, count);
+		}
+
 		public void setIconAndText() {
-			// Vampire power conditions reuse the *exact* crimson vector icon from
-			// Skills and the Powers menu. Overlay rounds (Senses) or successful
-			// hits (Claws); other conditions keep native sprite rendering.
+			// Reuse the native condition icon size and numeral style, while keeping
+			// the exact crimson skill icon artwork for both active vampire powers.
 			if (!immunity && condition != null && condition.conditionType != null) {
 				String type = condition.conditionType.conditionTypeID;
 				if (VampirismController.CONDITION_PREDATOR_SENSES.equals(type)) {
-					image.setImageDrawable(new VampireConditionIconDrawable(
-							androidContext.get(), R.drawable.ui_icon_vampire_senses,
-							String.valueOf(VampirismController.getPredatorSensesRoundsRemaining(world))));
+					setVampirePowerIcon(R.drawable.ui_icon_vampire_senses,
+							VampirismController.getPredatorSensesRoundsRemaining(world));
 					return;
 				} else if (VampirismController.CONDITION_CRIMSON_CLAWS.equals(type)) {
-					image.setImageDrawable(new VampireConditionIconDrawable(
-							androidContext.get(), R.drawable.ui_icon_vampire_claws,
-							String.valueOf(VampirismController.getCrimsonClawsCharges(world))));
+					setVampirePowerIcon(R.drawable.ui_icon_vampire_claws,
+							VampirismController.getCrimsonClawsCharges(world));
 					return;
 				}
 			}

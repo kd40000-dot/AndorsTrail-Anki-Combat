@@ -160,7 +160,14 @@ jobs:
           test -s andors-upstream/AndorsTrail/res/drawable/ui_icon_vampire_feed.xml
           # Active status effects use the same crimson drawables as Skills and Powers.
           test -s "$DEST/view/DisplayActiveActorConditionIcons.java"
-          test -s "$DEST/view/VampireConditionIconDrawable.java"
+          # Active powers must be drawn at native TileManager tileSize using its
+          # same BOTTOM_RIGHT duration typography as other actor conditions.
+          ! test -e "$DEST/view/VampireConditionIconDrawable.java"
+          grep -q 'tileManager.tileSize' "$DEST/view/DisplayActiveActorConditionIcons.java"
+          grep -q 'Bitmap.createBitmap(tileSize, tileSize' "$DEST/view/DisplayActiveActorConditionIcons.java"
+          grep -q 'res.getString(R.string.actorcondition_icon_duration, remaining)' "$DEST/view/DisplayActiveActorConditionIcons.java"
+          grep -q 'tileManager.setImageViewTile(ctx, image, icon, false, null, count)' "$DEST/view/DisplayActiveActorConditionIcons.java"
+          ! grep -q 'new VampireConditionIconDrawable' "$DEST/view/DisplayActiveActorConditionIcons.java"
           grep -q 'R.drawable.ui_icon_vampire_claws' "$DEST/view/DisplayActiveActorConditionIcons.java"
           grep -q 'R.drawable.ui_icon_vampire_senses' "$DEST/view/DisplayActiveActorConditionIcons.java"
           grep -q 'vampire_crimson_claws' andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
