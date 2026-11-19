@@ -220,3 +220,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **Anki**: a correct card resolves exactly one chosen ability; wrong/Again spends attack AP but no BP. The silent no-due-card fallback activates under normal AP/BP rules. Stage 1 authorization is consumed; higher Momentum stages and optional Auto ON resume under existing guards. Powers are unavailable when starving even with saved BP.
 - **Persistence**: existing `WorldData` map stores both effect counters without save-version changes. Expanded `WorldDataCounterTest`. Existing passive effects and feeding remain unchanged.
 - Rollback: `checkpoint/pre-vampire-powers-3c-2026-11-19`.
+
+### Milestone 3C final verified APK and handoff
+
+- **Canonical compiled gameplay commit:** `20005d24759bc350e66848ef5d1fa2023c0da3b0` (the final UI refresh fix, including all active ability changes).
+- **Combat build and tests:** GitHub Actions run `44583052880` **success**, APK artifact `14559792350` and exact compiled-source archive `14559656638`.
+- **UI Playground build:** run `44583052962` **success**.
+- **Extracted APK:** `AndorsTrail-Vampire-Powers-Milestone3C.apk`, 117 MB, Android APK signature/archive validated, SHA-256 `3fcbb8b13cff3eadb3eeb17aae6d3cb4dca0737456688c5b80a8c35b8c1460da`.
+- Device interactions remain to be playtested, particularly: correct/incorrect Anki activation, no-due-card fallback, charge reduction on hit versus miss, senses expiry/recast, and autoattack handoff. GitHub builds do not constitute on-device confirmation.
