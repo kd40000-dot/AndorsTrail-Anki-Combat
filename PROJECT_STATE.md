@@ -73,3 +73,9 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Combat run `44500698247` succeeded (tests plus APK verification), APK artifact `14517655929`, exact source artifact `14517641376`.
 - UI Playground run `44500698254` succeeded.
 - IME behavior is code/build verified but still needs on-device confirmation with the user's Vietnamese keyboard.
+
+## 2026-11-19 Anki quiz UI cleanup
+
+- Removed the duplicate Flee button next to the Anki Momentum heading (`combatview_anki_quiz_flee`) and its click listener. The main combat bar Flee button and underlying flee logic remain untouched.
+- Combat and UI workflows succeeded for gameplay commit `88ac3ed1a91a93e63b92aced2b7232a9df4be20f` (runs `44503279011` and `44503279048`). Combat APK artifact: `14518192832`; exact built-source archive: `14518885963`.
+- Rollback checkpoint: `checkpoint/pre-remove-duplicate-quiz-flee-2026-11-19`.
