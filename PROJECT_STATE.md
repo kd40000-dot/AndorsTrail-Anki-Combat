@@ -165,3 +165,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Purchase requirements and confirmations are compiled, with saved bitmask plus save/load and eligibility tests. The unlocked effects remain intentionally inactive until 3C. Device UI interaction still requires a playtest.
 
 - Verified APK archive integrity (2,513 APK members), SHA-256 `0e3f83489b3c32eeec21e48a0786deb579dec150a20d1ced6d4f43bb6eb62b2e`. Android archive extracted as `AndorsTrail-Vampire-Ability-Unlock-Interface.apk`.
+
+## 2026-11-19 Skills page form tabs and Vampire Mastery relocation
+
+- **Human** and **Vampire** are dynamic form tabs beneath the existing All/Unsorted skill filters. Human keeps the upstream Skills list, upgrades, sorting and category behavior. Vampire hosts the entire existing Mastery panel (rank, XP bar, rank points, ability locks/purchases/confirmations), removed from Overview.
+- **Eligibility:** Human is always registered; Vampire appears only while the player currently has the Vampirism condition. Normal humans see no vampire tab. When a new form is implemented, register its ID, name, availability predicate, and panel factory in `SkillFormRegistry`; tabs are generated from all eligible forms and horizontally scroll if needed. A conceptual Werewolf form is not implemented or shown.
+- **Screen ownership:** `HeroinfoActivity_Skills.java` (overlaid), `heroinfo_skill_list.xml`, `SkillFormRegistry.java`, `VampireSkillPanel.java`, `heroinfo_vampire_skill_panel.xml`. Overview no longer contains vampire-specific UI. Form selection is transient fragment UI state, not a save-file field.
+- No changes to Vampire XP, mastery purchasing, Anki gating, buffs, AP, or save data. Unlocks remain purchased but cannot be activated until the future abilities milestone.
+- Rollback checkpoint `checkpoint/pre-polymorphic-skills-tabs-2026-11-19`.
