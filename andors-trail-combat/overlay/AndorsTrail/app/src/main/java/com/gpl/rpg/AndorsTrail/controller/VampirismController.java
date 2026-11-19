@@ -28,6 +28,10 @@ public final class VampirismController {
     public static final int MAX_BLOOD_POWER = 100;
     private static final int INITIAL_BLOOD_POWER = 50;
     private static final int BLOOD_POWER_PER_FEED = 25;
+    public static final int MANUAL_FEED_BP = 15;
+    public static final int RAW_MEAT_BP = 10;
+    public static final String RAW_MEAT_ITEM = "meat";
+    public static final int RAW_MEAT_COST = 6;
     private static final String COUNTER_BLOOD_POWER = "vampire_blood_power";
 
     private static final String TIMER_LAST_FEED = "vampire_last_feed";
@@ -182,7 +186,7 @@ public final class VampirismController {
         world.model.combatLog.append("You recover a vial of unnaturally cold blood from the undead remains.");
     }
 
-    private static boolean isFeedable(Monster monster) {
+    public static boolean isFeedable(Monster monster) {
         if (monster.monsterType == null) return false;
         switch (monster.monsterType.monsterClass) {
             case humanoid:
@@ -193,6 +197,36 @@ public final class VampirismController {
             default:
                 return false;
         }
+    }
+
+    private static void replenishHunger(ControllerContext controllers, WorldContext world, Player player) {
+        world.model.worldData.createTimer(TIMER_LAST_FEED);
+        world.model.worldData.removeTimer(TIMER_REGEN);
+        setHungerCondition(controllers, world, player, CONDITION_SATED);
+        updateDaylightCondition(controllers, world, player);
+    }
+
+    /** Feed on an adjacent living foe, after a successful Anki review and AP spend. */
+    public static boolean feedOnLivingTarget(ControllerContext controllers, WorldContext world, Monster monster) {
+        if (monster == null || !isFeedable(monster) || monster.getCurrentHP() <= 0
+                || !isVampire(world.model.player)) return false;
+        replenishHunger(controllers, world, world.model.player);
+        addBloodPower(world, MANUAL_FEED_BP);
+        world.model.combatLog.append("You feed on " + monster.monsterType.name
+                + " without killing it. Blood Power +" + MANUAL_FEED_BP + ".");
+        return true;
+    }
+
+    /** Consume six raw meats in one transaction, without applying six item effects. */
+    public static boolean feedOnRawMeat(ControllerContext controllers, WorldContext world) {
+        Player player = world.model.player;
+        if (!isVampire(player) || player.inventory.getItemQuantity(RAW_MEAT_ITEM) < RAW_MEAT_COST
+                || !player.inventory.removeItem(RAW_MEAT_ITEM, RAW_MEAT_COST)) return false;
+        replenishHunger(controllers, world, player);
+        addBloodPower(world, RAW_MEAT_BP);
+        world.model.combatLog.append("You feed on six raw meats. Blood Power +"
+                + RAW_MEAT_BP + ". The hunger recedes.");
+        return true;
     }
 
     private static void transform(ControllerContext controllers, WorldContext world, Player player) {
