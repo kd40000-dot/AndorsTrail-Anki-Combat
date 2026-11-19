@@ -140,3 +140,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - The bar shows **XP earned within the current rank**, not all-time XP. At Rank 2 with 120 total Mastery XP it shows 20/150; at maximum rank it displays a full bar. Existing text continues to show total Mastery XP and threshold.
 - Vampire-only visibility remains controlled by the existing section. No new powers, unlocks, combat changes, or save-format changes.
 - Rollback checkpoint: `checkpoint/pre-vampire-mastery-xp-bar-2026-11-19`.
+
+### Mastery XP progress bar — verified build
+
+- Game source commit: `1daed574f2eb801d68654b3eab2385984df65733` on canonical `main`.
+- Combat build/tests: GitHub Actions run `44522089726` **success**. APK artifact `14528336590`; exact compiled-source archive `14527949115`.
+- UI Playground run `44522089703` **success**.
+- APK archive integrity verified; SHA-256 `0a012cb846ef0e5df4e785bdce38dc1bd130c58709ea5b771159810156e18335`.
+- Native rank-relative Vampire Mastery XP meter on Overview, hidden for non-vampires. At max rank it remains full. Gameplay behavior unchanged. On-device UI still requires confirmation.
