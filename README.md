@@ -21,6 +21,6 @@
 
 ## Current development status
 
-The verified self-contained build retains Momentum, persistent Auto Attack, fleeing, the silent no-Anki-cards-due fallback, and non-damaging vampire starvation. Vampire Mastery ranks, skills and active powers **Crimson Claws** and **Predator's Senses** are implemented and build-tested as of November 19, 2026. The native combat Powers picker matches the game interface, and the Senses condition displays a finite five-round countdown. Continue on the latest verified `main` source. These powers must still be verified on-device.
+The verified self-contained build retains Momentum, persistent Auto Attack, fleeing, the silent no-Anki-cards-due fallback, and non-damaging vampire starvation. Vampire Mastery ranks, skills and active powers **Crimson Claws** and **Predator's Senses** are implemented and build-tested as of November 19, 2026. The native combat Powers picker sits in the former Feed slot beside Auto Attack (Feed is now a menu option); there is no extra Powers bar. Active Claws and Senses conditions reuse their crimson skill icons with remaining hits/rounds shown on each status icon. Continue on the latest verified `main` source. These powers must still be verified on-device.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for exact handoff notes, regressions and the current development procedure.

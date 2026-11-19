@@ -122,7 +122,7 @@ jobs:
           # Milestone 3C active skills, saved buff state and gated Anki activation.
           grep -q 'executeAnkiQuizVampireAbility' "$DEST/controller/CombatController.java"
           grep -q 'pendingVampireAbility' "$DEST/controller/CombatController.java"
-          grep -q 'consumeCrimsonClawsHit(world)' "$DEST/controller/CombatController.java"
+          grep -q 'consumeCrimsonClawsHit(controllers, world)' "$DEST/controller/CombatController.java"
           grep -q 'getPredatorSensesRoundsRemaining' "$DEST/controller/VampirismController.java"
           grep -q 'CRIMSON_CLAWS_HIT_COUNT' "$DEST/controller/VampirismController.java"
           grep -q 'trySpendBloodPower(world, cost)' "$DEST/controller/VampirismController.java"
@@ -155,7 +155,26 @@ jobs:
           grep -q 'feedOnLivingTarget' "$DEST/controller/VampirismController.java"
           grep -q 'feedOnRawMeat' "$DEST/controller/ItemController.java"
           grep -q 'inv_menu_vampire_feed' andors-upstream/AndorsTrail/res/menu/inventoryitem.xml
-          grep -q 'combatview_feed' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          # Powers now replace Feed in the existing monster/status bar; no extra row.
+          grep -q 'combatview_vampire_powers' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          grep -q 'android:layout_toRightOf="@id/combatview_autoattack"' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          ! grep -q 'combatview_vampire_power_strip' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          ! grep -q 'combatview_vampire_buffs' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          ! grep -q 'combatview_feed' andors-upstream/AndorsTrail/res/layout/combatview.xml
+          grep -q 'addVampireFeedOption(options, dialog)' "$DEST/view/CombatView.java"
+          grep -q 'prepareManualFeed(world.model.uiSelections.selectedMonster)' "$DEST/view/CombatView.java"
+          grep -q 'executeAnkiQuizFeed()' "$DEST/view/CombatView.java"
+          grep -q 'pendingVampireAbility == 0' "$DEST/controller/CombatController.java"
+          test -s andors-upstream/AndorsTrail/res/drawable/ui_icon_vampire_feed.xml
+          # Active status effects use the same crimson drawables as Skills and Powers.
+          test -s "$DEST/view/DisplayActiveActorConditionIcons.java"
+          test -s "$DEST/view/VampireConditionIconDrawable.java"
+          grep -q 'R.drawable.ui_icon_vampire_claws' "$DEST/view/DisplayActiveActorConditionIcons.java"
+          grep -q 'R.drawable.ui_icon_vampire_senses' "$DEST/view/DisplayActiveActorConditionIcons.java"
+          grep -q 'vampire_crimson_claws' andors-upstream/AndorsTrail/res/raw/actorconditions_vampirism.json
+          grep -q 'CONDITION_CRIMSON_CLAWS' "$DEST/controller/VampirismController.java"
+          grep -q 'synchronizeCrimsonClawsCondition(controllers, world)' "$DEST/activity/MainActivity.java"
+          grep -q 'crimsonClawsChargesDoNotDecayWithWorldRounds' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'prepareManualFeed' "$DEST/view/CombatView.java"
           ! grep -q 'combatview_anki_quiz_flee' "$DEST/view/CombatView.java"
           test -s andors-upstream/AndorsTrail/res/drawable/ui_progress_blood.xml

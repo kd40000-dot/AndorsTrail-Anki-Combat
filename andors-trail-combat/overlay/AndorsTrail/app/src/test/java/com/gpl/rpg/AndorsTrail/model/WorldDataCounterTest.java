@@ -33,6 +33,20 @@ public class WorldDataCounterTest {
     }
 
     @Test
+    public void crimsonClawsChargesDoNotDecayWithWorldRounds() {
+        // Claws are measured in successful hits, not Senses-like world rounds.
+        WorldData saved = new WorldData();
+        saved.setCounter("vampire_crimson_claws_charges", 3);
+        saved.tickWorldTime(5);
+        assertEquals(3, saved.getCounter("vampire_crimson_claws_charges", 0));
+        saved.setCounter("vampire_crimson_claws_charges", 2);
+        saved.tickWorldTime(10);
+        assertEquals(2, saved.getCounter("vampire_crimson_claws_charges", 0));
+        saved.setCounter("vampire_crimson_claws_charges", 0);
+        assertEquals(0, saved.getCounter("vampire_crimson_claws_charges", -1));
+    }
+
+    @Test
     public void counterPersistsAcrossSaveLoad() throws Exception {
         WorldData before = new WorldData();
         assertEquals(-1, before.getCounter("vampire_blood_power", -1));
