@@ -25,6 +25,10 @@ public final class VampirismController {
     public static final String CONDITION_STARVING = "vampire_starving";
     public static final String CONDITION_DAYLIGHT = "vampire_daylight";
     public static final String ITEM_NIGHTBLOOD = "nightblood_vial";
+    public static final int MAX_BLOOD_POWER = 100;
+    private static final int INITIAL_BLOOD_POWER = 50;
+    private static final int BLOOD_POWER_PER_FEED = 25;
+    private static final String COUNTER_BLOOD_POWER = "vampire_blood_power";
 
     private static final String TIMER_LAST_FEED = "vampire_last_feed";
     private static final String TIMER_INFECTION = "vampire_infection_start";
@@ -44,6 +48,38 @@ public final class VampirismController {
 
     public static boolean isInfected(Player player) {
         return hasCondition(player, CONDITION_INFECTION);
+    }
+
+    /** Blood Power is independent from hunger and saved with WorldData counters.
+     * Existing vampire saves initialize once at half capacity; non-vampires have 0.
+     */
+    public static int getBloodPower(WorldContext world) {
+        if (world == null || world.model == null || world.model.player == null
+                || !isVampire(world.model.player)) return 0;
+        int saved = world.model.worldData.getCounter(COUNTER_BLOOD_POWER, -1);
+        if (saved < 0) {
+            world.model.worldData.setCounter(COUNTER_BLOOD_POWER, INITIAL_BLOOD_POWER);
+            return INITIAL_BLOOD_POWER;
+        }
+        return Math.min(MAX_BLOOD_POWER, saved);
+    }
+
+    public static void addBloodPower(WorldContext world, int amount) {
+        if (amount <= 0 || world == null || world.model == null || world.model.player == null
+                || !isVampire(world.model.player)) return;
+        int current = getBloodPower(world);
+        world.model.worldData.setCounter(COUNTER_BLOOD_POWER,
+                (int) Math.min((long) MAX_BLOOD_POWER, (long) current + amount));
+    }
+
+    /** Reserved for future vampire abilities; never spend on a failed check. */
+    public static boolean trySpendBloodPower(WorldContext world, int amount) {
+        if (amount < 0 || world == null || world.model == null || world.model.player == null
+                || !isVampire(world.model.player)) return false;
+        int current = getBloodPower(world);
+        if (amount > current) return false;
+        world.model.worldData.setCounter(COUNTER_BLOOD_POWER, current - amount);
+        return true;
     }
 
     /**
@@ -68,6 +104,7 @@ public final class VampirismController {
         }
 
         if (!isVampire(player)) {
+            world.model.worldData.setCounter(COUNTER_BLOOD_POWER, 0);
             clearHungerConditions(controllers, world, player);
             updateDaylightCondition(controllers, world, player);
             world.model.worldData.removeTimer(TIMER_LAST_FEED);
@@ -75,6 +112,7 @@ public final class VampirismController {
             return;
         }
 
+        getBloodPower(world); // Initialize the reserve for upgraded vampire saves.
         if (!world.model.worldData.hasTimerElapsed(TIMER_LAST_FEED, 0)) {
             world.model.worldData.createTimer(TIMER_LAST_FEED);
         }
@@ -127,6 +165,7 @@ public final class VampirismController {
                 setHungerCondition(controllers, world, player, CONDITION_SATED);
                 updateDaylightCondition(controllers, world, player);
                 controllers.actorStatsController.addActorHealth(player, 2);
+                addBloodPower(world, BLOOD_POWER_PER_FEED);
                 world.model.combatLog.append("You feed on " + killedMonster.monsterType.name + ". The hunger recedes.");
             }
             return;
@@ -159,6 +198,7 @@ public final class VampirismController {
     private static void transform(ControllerContext controllers, WorldContext world, Player player) {
         removeCondition(controllers, world, player, CONDITION_INFECTION);
         applyCondition(controllers, world, player, CONDITION_VAMPIRISM, ActorCondition.DURATION_FOREVER);
+        world.model.worldData.setCounter(COUNTER_BLOOD_POWER, INITIAL_BLOOD_POWER);
         world.model.worldData.createTimer(TIMER_LAST_FEED);
         world.model.worldData.removeTimer(TIMER_REGEN);
         setHungerCondition(controllers, world, player, CONDITION_SATED);

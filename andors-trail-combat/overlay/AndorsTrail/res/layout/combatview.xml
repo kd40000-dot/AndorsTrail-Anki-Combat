@@ -49,6 +49,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
+            <com.gpl.rpg.AndorsTrail.view.RangeBar
+                android:id="@+id/combatview_blood_power"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:visibility="gone" />
+
             <Button
                 android:id="@+id/combatview_endturn"
                 android:layout_width="wrap_content"
