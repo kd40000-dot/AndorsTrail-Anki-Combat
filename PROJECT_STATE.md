@@ -189,3 +189,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Tapping a Vampire skill opens `VampireSkillInfoActivity` using the same `skill_info_view` and dialog theme as the regular `SkillInfoActivity`, with title icon, detail, planned effects clearly marked not yet active, requirements, and **Level up / Close**. Level up preserves the existing 1-point, Rank 2, once-only permanent purchase rules and confirmation; disabled for insufficient points or already unlocked.
 - `HeroinfoActivity_Skills.onResume()` refreshes Vampire rows after the popup. Future form registry retained unchanged. No ability combat effects, vampire XP thresholds, AP/Anki changes, or save-layout changes.
 - Rollback: `checkpoint/pre-vampire-skill-list-native-popup-2026-11-19`.
+
+### Native Vampire Skills list and Overview summary — verified APK
+
+- Exact built gameplay source: `b00c4b91c4be0627f1a22ac8c1bd69b1582051c8` on canonical `main`.
+- Combat workflow run `44550018395`: **success**, including Gradle build/tests, APK artifact `14544085384`, exact source archive `14543106079`.
+- UI Playground run `44550018482`: **success**.
+- Extracted APK `AndorsTrail-Vampire-Skills-Native-Popup.apk`: valid Android APK/ZIP; SHA-256 `9e6528de7438475dbe3d0ed428a9672d17bf7c76e921632c761d6353aece9763`.
+- On-device visual and interaction verification still required. Specifically confirm the Overview Mastery section, crimson icon rendering, native skill dialog layout, purchase button disabling after unlock, and refreshed skill rows after return.
