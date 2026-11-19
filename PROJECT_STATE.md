@@ -86,4 +86,13 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **Inventory feeding**: `Feed (6 raw meat)` appears for vampires when at least six of the base game's `meat` item are in inventory. A single selection removes exactly six, resets hunger and grants +10 BP. Item-use AP cost applies in combat. Does not apply six individual food item effects.
 - **Automatic feeding on kills** remains unchanged (+25 BP and +2 HP for eligible prey).
 - **Compatibility**: hunger/starvation, Momentum authorization, flee, keyboard-safe status bar, AP, and silent no-card fallback are retained. A no-due-card fallback may authorize feeding under standard combat AP rules.
-- Working branch: `chatgpt/vampire-active-feeding-m2-2026-11-19`; rollback branch: `checkpoint/pre-vampire-active-feeding-2026-11-19`. When verified, record exact artifact and release SHA here.
+- Working branch: `chatgpt/vampire-active-feeding-m2-2026-11-19`; rollback branch: `checkpoint/pre-vampire-active-feeding-2026-11-19`. Build verified from canonical source (details below).
+
+### Milestone 2 verified build and handoff
+
+- **Gameplay/compiled source commit:** `5ce1d36f32966ee2e6635494a06b97cc1e912e1b` on canonical `main`.
+- **Combat build and tests:** GitHub Actions run `44506377323`, success. APK artifact `14520276216`; exact source archive `14520231472`.
+- **UI Playground build:** GitHub Actions run `44506377489`, success.
+- **APK SHA-256:** `b21deed513395785197d719cd4202c621211f52898874fe862a6e6c0dfe7fc80`.
+- APK zip integrity and direct Android APK format verified; on-device combat/inventory interactions still require a playtest.
+- Checkpoint: `checkpoint/pre-vampire-active-feeding-2026-11-19`.
