@@ -71,6 +71,15 @@ jobs:
           grep -q 'statusview_blood_power' andors-upstream/AndorsTrail/res/layout/statusview.xml
           # Mastery XP bar must follow current-rank progress, not lifetime XP.
           grep -q 'heroinfo_vampire_mastery_bar' andors-upstream/AndorsTrail/res/layout/heroinfo_stats.xml
+          # Explicit Mastery purchases: rank+points gate, irreversible confirmation and persistent unlock mask.
+          grep -q 'COUNTER_UNLOCKED_ABILITIES' "$DEST/controller/VampirismController.java"
+          grep -q 'mayUnlockAbility' "$DEST/controller/VampirismController.java"
+          grep -q 'unlockAbility(WorldContext world' "$DEST/controller/VampirismController.java"
+          grep -q 'confirmVampireAbilityUnlock' "$DEST/activity/fragment/HeroinfoActivity_Stats.java"
+          grep -q 'Combat ability coming in the next milestone' "$DEST/activity/fragment/HeroinfoActivity_Stats.java"
+          grep -q 'heroinfo_vampire_crimson_unlock' andors-upstream/AndorsTrail/res/layout/heroinfo_stats.xml
+          grep -q 'heroinfo_vampire_senses_unlock' andors-upstream/AndorsTrail/res/layout/heroinfo_stats.xml
+          grep -q 'abilityPurchasesRequireRankPointsAndNoDuplicate' andors-upstream/AndorsTrail/app/src/test/java/com/gpl/rpg/AndorsTrail/model/WorldDataCounterTest.java
           grep -q 'vampireMasteryProgressBar.update' "$DEST/activity/fragment/HeroinfoActivity_Stats.java"
           grep -q 'getXpForMasteryRank' "$DEST/controller/VampirismController.java"
           grep -q 'vampire_mastery_xp_label' andors-upstream/AndorsTrail/res/values/anki_vampire_blood_power.xml

@@ -3,6 +3,7 @@ package com.gpl.rpg.AndorsTrail.activity.fragment;
 import java.util.ArrayList;
 
 import android.content.Intent;
+import android.app.AlertDialog;
 import android.content.res.Resources;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
@@ -49,6 +50,10 @@ public final class HeroinfoActivity_Stats extends Fragment {
 	private TextView vampireMasteryText;
 	private RangeBar vampireMasteryProgressBar;
 	private View vampireMasterySection;
+	private TextView crimsonClawsDescription;
+	private TextView predatorSensesDescription;
+	private Button crimsonClawsUnlockButton;
+	private Button predatorSensesUnlockButton;
 	private TextView basetraitsinfo_max_hp;
 	private TextView basetraitsinfo_max_ap;
 	private TextView heroinfo_base_reequip_cost;
@@ -101,6 +106,14 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		vampireMasteryProgressBar.init(R.drawable.ui_progress_blood, R.string.vampire_mastery_xp_label);
 		vampireMasteryProgressBar.setLargeLabel(true);
 		vampireMasterySection = v.findViewById(R.id.heroinfo_vampire_mastery_section);
+		crimsonClawsDescription = v.findViewById(R.id.heroinfo_vampire_crimson_description);
+		predatorSensesDescription = v.findViewById(R.id.heroinfo_vampire_senses_description);
+		crimsonClawsUnlockButton = v.findViewById(R.id.heroinfo_vampire_crimson_unlock);
+		predatorSensesUnlockButton = v.findViewById(R.id.heroinfo_vampire_senses_unlock);
+		crimsonClawsUnlockButton.setOnClickListener(clicked -> confirmVampireAbilityUnlock(
+				VampirismController.ABILITY_CRIMSON_CLAWS, "Crimson Claws"));
+		predatorSensesUnlockButton.setOnClickListener(clicked -> confirmVampireAbilityUnlock(
+				VampirismController.ABILITY_PREDATORS_SENSES, "Predator's Senses"));
 		actorinfo_onhiteffects = (ItemEffectsView) v.findViewById(R.id.actorinfo_onhiteffects);
 		heroinfo_basestats_table = (TableLayout) v.findViewById(R.id.heroinfo_basestats_table);
 
@@ -174,7 +187,52 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		vampireMasteryText.setText("Rank " + rank + " · "
 				+ VampirismController.getMasteryRankName(rank)
 				+ "\n" + progress + "\nMastery points: " + points
-				+ "\nActive abilities: none unlocked yet");
+				+ "\nSpend mastery points to unlock vampire abilities below.");
+		updateVampireAbilityRow(VampirismController.ABILITY_CRIMSON_CLAWS,
+				crimsonClawsDescription, crimsonClawsUnlockButton);
+		updateVampireAbilityRow(VampirismController.ABILITY_PREDATORS_SENSES,
+				predatorSensesDescription, predatorSensesUnlockButton);
+	}
+
+
+	private void updateVampireAbilityRow(int ability, TextView description, Button button) {
+		if (VampirismController.hasUnlockedAbility(world, ability)) {
+			description.setText("Unlocked · Combat ability coming in the next milestone");
+			button.setText("Unlocked");
+			button.setEnabled(false);
+		} else if (VampirismController.getMasteryRank(world) < VampirismController.ABILITY_MIN_RANK) {
+			description.setText("Locked · Requires Vampire Rank 2 · 1 mastery point");
+			button.setText("Rank 2");
+			button.setEnabled(false);
+		} else if (VampirismController.getMasteryPoints(world) < VampirismController.ABILITY_MASTERY_POINT_COST) {
+			description.setText("Locked · Requires 1 mastery point");
+			button.setText("No points");
+			button.setEnabled(false);
+		} else {
+			description.setText("Available · Costs 1 mastery point · Combat effect coming next");
+			button.setText("Unlock");
+			button.setEnabled(true);
+		}
+	}
+
+	private void confirmVampireAbilityUnlock(int ability, String name) {
+		if (!VampirismController.canUnlockAbility(world, ability) || getActivity() == null) {
+			updateVampireMastery();
+			return;
+		}
+		new AlertDialog.Builder(getActivity())
+				.setTitle("Unlock " + name + "?")
+				.setMessage("Spend 1 Vampire Mastery point to permanently unlock " + name
+						+ "?\\n\\nThe combat effect will be added in the next milestone. "
+						+ "This purchase cannot be undone.")
+				.setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
+				.setPositiveButton("Unlock", (dialog, which) -> {
+					if (VampirismController.unlockAbility(world, ability)) {
+						world.model.combatLog.append("Unlocked vampire ability: " + name + ".");
+					}
+					updateVampireMastery();
+				})
+				.show();
 	}
 
 	private void updateLevelup() {

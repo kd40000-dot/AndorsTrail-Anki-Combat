@@ -148,3 +148,11 @@ Continue feature work from the latest verified `main` source and follow the sour
 - UI Playground run `44522089703` **success**.
 - APK archive integrity verified; SHA-256 `0a012cb846ef0e5df4e785bdce38dc1bd130c58709ea5b771159810156e18335`.
 - Native rank-relative Vampire Mastery XP meter on Overview, hidden for non-vampires. At max rank it remains full. Gameplay behavior unchanged. On-device UI still requires confirmation.
+
+## 2026-11-19 Vampire Mastery ability-unlock interface (Milestone 3B)
+
+- Added two ability rows directly under the Vampire Mastery XP bar on the character Overview screen: **Crimson Claws** and **Predator's Senses**. Both require Vampire Rank 2 and cost **1 mastery point** apiece.
+- Locked states distinguish rank requirement vs insufficient mastery points; unlocked state is displayed after explicit user confirmation. Purchase is permanent, cannot be repeated, and deducts points only upon a successful authorized purchase. Rank-up alone grants no power.
+- Unlocks stored in a namespaced bitmask integer counter (`vampire_unlocked_abilities`) inside the existing serialized `WorldData` map. Transformation and non-vampire reset clear the counter. Save/load test expanded and a pure eligibility regression test added.
+- **Important scope boundary:** the unlocks are saved choices for the future ability implementation. Crimson Claws and Predator's Senses have **no combat effects or activation controls** in Milestone 3B. The purchase confirmation and purchased state explicitly disclose this.
+- Rollback: `checkpoint/pre-vampire-ability-unlock-ui-2026-11-19`. Gameplay/Anki behaviors unchanged.

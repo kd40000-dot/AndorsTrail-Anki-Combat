@@ -35,6 +35,11 @@ public final class VampirismController {
     private static final String COUNTER_BLOOD_POWER = "vampire_blood_power";
     private static final String COUNTER_MASTERY_XP = "vampire_mastery_xp";
     private static final String COUNTER_MASTERY_POINTS = "vampire_mastery_points";
+    private static final String COUNTER_UNLOCKED_ABILITIES = "vampire_unlocked_abilities";
+    public static final int ABILITY_CRIMSON_CLAWS = 1;
+    public static final int ABILITY_PREDATORS_SENSES = 2;
+    public static final int ABILITY_MIN_RANK = 2;
+    public static final int ABILITY_MASTERY_POINT_COST = 1;
 
     // Cumulative XP thresholds. Progression is separate from normal character levels.
     private static final int[] MASTERY_RANK_THRESHOLDS = { 0, 100, 250, 450, 700 };
@@ -117,6 +122,51 @@ public final class VampirismController {
         return Math.max(0, world.model.worldData.getCounter(COUNTER_MASTERY_POINTS, 0));
     }
 
+
+    /** These are permanent unlock choices, not automatic powers from transformation. */
+    public static boolean isKnownVampireAbility(int ability) {
+        return ability == ABILITY_CRIMSON_CLAWS || ability == ABILITY_PREDATORS_SENSES;
+    }
+
+    public static int getUnlockedAbilityMask(WorldContext world) {
+        if (world == null || world.model == null || world.model.player == null
+                || !isVampire(world.model.player)) return 0;
+        return world.model.worldData.getCounter(COUNTER_UNLOCKED_ABILITIES, 0)
+                & (ABILITY_CRIMSON_CLAWS | ABILITY_PREDATORS_SENSES);
+    }
+
+    public static boolean hasUnlockedAbility(WorldContext world, int ability) {
+        return isKnownVampireAbility(ability)
+                && (getUnlockedAbilityMask(world) & ability) != 0;
+    }
+
+    /** Pure predicate used by both the UI and purchase transaction. */
+    public static boolean mayUnlockAbility(int rank, int points, int mask, int ability) {
+        return isKnownVampireAbility(ability)
+                && rank >= ABILITY_MIN_RANK
+                && points >= ABILITY_MASTERY_POINT_COST
+                && (mask & ability) == 0;
+    }
+
+    public static boolean canUnlockAbility(WorldContext world, int ability) {
+        return world != null && world.model != null && world.model.player != null
+                && isVampire(world.model.player)
+                && mayUnlockAbility(getMasteryRank(world), getMasteryPoints(world),
+                        getUnlockedAbilityMask(world), ability);
+    }
+
+    /** Purchase only: combat effects are implemented in a later milestone. */
+    public static boolean unlockAbility(WorldContext world, int ability) {
+        if (!canUnlockAbility(world, ability)) return false;
+        int points = getMasteryPoints(world);
+        int mask = getUnlockedAbilityMask(world);
+        // Both counters use the existing serialized WorldData map.
+        world.model.worldData.setCounter(COUNTER_UNLOCKED_ABILITIES, mask | ability);
+        world.model.worldData.setCounter(COUNTER_MASTERY_POINTS,
+                points - ABILITY_MASTERY_POINT_COST);
+        return true;
+    }
+
     /** Total XP threshold at the start of a particular vampire rank. */
     public static int getXpForMasteryRank(int rank) {
         if (rank < 1) return 0;
@@ -185,6 +235,7 @@ public final class VampirismController {
             world.model.worldData.setCounter(COUNTER_BLOOD_POWER, 0);
             world.model.worldData.setCounter(COUNTER_MASTERY_XP, 0);
             world.model.worldData.setCounter(COUNTER_MASTERY_POINTS, 0);
+            world.model.worldData.setCounter(COUNTER_UNLOCKED_ABILITIES, 0);
             clearHungerConditions(controllers, world, player);
             updateDaylightCondition(controllers, world, player);
             world.model.worldData.removeTimer(TIMER_LAST_FEED);
@@ -313,6 +364,7 @@ public final class VampirismController {
         world.model.worldData.setCounter(COUNTER_BLOOD_POWER, INITIAL_BLOOD_POWER);
         world.model.worldData.setCounter(COUNTER_MASTERY_XP, 0);
         world.model.worldData.setCounter(COUNTER_MASTERY_POINTS, 0);
+        world.model.worldData.setCounter(COUNTER_UNLOCKED_ABILITIES, 0);
         world.model.worldData.createTimer(TIMER_LAST_FEED);
         world.model.worldData.removeTimer(TIMER_REGEN);
         setHungerCondition(controllers, world, player, CONDITION_SATED);

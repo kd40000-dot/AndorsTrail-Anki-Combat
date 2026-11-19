@@ -10,12 +10,23 @@ import static org.junit.Assert.assertEquals;
 /** Confirms that integer Blood Power counters survive the existing save format. */
 public class WorldDataCounterTest {
     @Test
+    public void abilityPurchasesRequireRankPointsAndNoDuplicate() {
+        assertEquals(false, com.gpl.rpg.AndorsTrail.controller.VampirismController.mayUnlockAbility(1, 1, 0, 1));
+        assertEquals(false, com.gpl.rpg.AndorsTrail.controller.VampirismController.mayUnlockAbility(2, 0, 0, 1));
+        assertEquals(true, com.gpl.rpg.AndorsTrail.controller.VampirismController.mayUnlockAbility(2, 1, 0, 1));
+        assertEquals(false, com.gpl.rpg.AndorsTrail.controller.VampirismController.mayUnlockAbility(2, 1, 1, 1));
+        assertEquals(true, com.gpl.rpg.AndorsTrail.controller.VampirismController.mayUnlockAbility(3, 1, 1, 2));
+        assertEquals(false, com.gpl.rpg.AndorsTrail.controller.VampirismController.mayUnlockAbility(3, 1, 0, 4));
+    }
+
+    @Test
     public void counterPersistsAcrossSaveLoad() throws Exception {
         WorldData before = new WorldData();
         assertEquals(-1, before.getCounter("vampire_blood_power", -1));
         before.setCounter("vampire_blood_power", 65);
         before.setCounter("vampire_mastery_xp", 275);
         before.setCounter("vampire_mastery_points", 2);
+        before.setCounter("vampire_unlocked_abilities", 1);
         before.createTimer("vampire_last_feed");
         before.tickWorldTime(7);
 
@@ -27,6 +38,7 @@ public class WorldDataCounterTest {
         assertEquals(65, after.getCounter("vampire_blood_power", -1));
         assertEquals(275, after.getCounter("vampire_mastery_xp", -1));
         assertEquals(2, after.getCounter("vampire_mastery_points", -1));
+        assertEquals(1, after.getCounter("vampire_unlocked_abilities", -1));
         assertEquals(7L, after.getWorldTime());
         assertEquals(true, after.hasTimerElapsed("vampire_last_feed", 7));
         after.setCounter("vampire_blood_power", 0);
