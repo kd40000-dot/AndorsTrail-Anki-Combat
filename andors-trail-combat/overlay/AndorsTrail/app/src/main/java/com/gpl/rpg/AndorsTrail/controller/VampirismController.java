@@ -11,6 +11,7 @@ import com.gpl.rpg.AndorsTrail.model.actor.Player;
 import com.gpl.rpg.AndorsTrail.model.item.ItemType;
 import com.gpl.rpg.AndorsTrail.model.item.Loot;
 import com.gpl.rpg.AndorsTrail.util.ConstRange;
+import com.gpl.rpg.AndorsTrail.util.Range;
 
 /**
  * Vampire mechanics deliberately piggyback on existing save-safe systems:
@@ -310,6 +311,25 @@ public final class VampirismController {
             world.model.combatLog.append("Predator's Senses activated for five rounds.");
         }
         return true;
+    }
+
+    /**
+     * Crimson Claws is a flat +2 to resolved damage for a successful hit,
+     * after armor and critical calculations. It is deliberately not applied
+     * as a permanent damagePotential stat modifier: charges last just 3 hits.
+     */
+    public static int applyCrimsonClawsHitBonus(int resolvedDamage, boolean chargedHit) {
+        return resolvedDamage + (chargedHit ? CRIMSON_CLAWS_BONUS_DAMAGE : 0);
+    }
+
+    /** Display the same +2 bonus on Overview without mutating combat stats. */
+    public static Range getDisplayedCrimsonClawsDamage(Range base, int charges) {
+        Range display = new Range(base);
+        if (charges > 0) {
+            display.current += CRIMSON_CLAWS_BONUS_DAMAGE;
+            display.max += CRIMSON_CLAWS_BONUS_DAMAGE;
+        }
+        return display;
     }
 
     /** Called after a successful melee hit, never after a miss. */

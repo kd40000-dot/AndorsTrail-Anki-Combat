@@ -29,6 +29,7 @@ import com.gpl.rpg.AndorsTrail.model.item.ItemType;
 import com.gpl.rpg.AndorsTrail.view.ItemEffectsView;
 import com.gpl.rpg.AndorsTrail.view.RangeBar;
 import com.gpl.rpg.AndorsTrail.view.TraitsInfoView;
+import com.gpl.rpg.AndorsTrail.util.Range;
 
 public final class HeroinfoActivity_Stats extends Fragment {
 
@@ -206,6 +207,22 @@ public final class HeroinfoActivity_Stats extends Fragment {
 		rangebar_ap.update(player.getMaxAP(), player.getCurrentAP());
 
 		TraitsInfoView.update(heroinfo_container, player);
+		// The base damagePotential range does not include Crimson Claws:
+		// combat adds its +2 after a successful hit and armor calculation.
+		// Show that effective bonus while charges remain, but never modify the
+		// underlying Player range (which would apply the damage twice).
+		int clawsCharges = VampirismController.getCrimsonClawsCharges(world);
+		if (clawsCharges > 0) {
+			Range displayDamage = VampirismController.getDisplayedCrimsonClawsDamage(
+					player.getDamagePotential(), clawsCharges);
+			TextView damage = heroinfo_container.findViewById(R.id.traitsinfo_attack_damage);
+			if (damage != null) {
+				damage.setText(displayDamage.isMax()
+						? res.getString(R.string.general_hp_value, displayDamage.max)
+						: res.getString(R.string.general_hp_minmax_value,
+							displayDamage.current, displayDamage.max));
+			}
+		}
 		TraitsInfoView.updateTraitsTable(
 			heroinfo_basestats_table
 			, player.baseTraits.moveCost

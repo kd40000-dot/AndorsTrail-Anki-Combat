@@ -5,9 +5,6 @@ import java.util.ArrayList;
 
 import android.content.Context;
 import android.content.res.Resources;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.Animation.AnimationListener;
@@ -296,14 +293,10 @@ public final class DisplayActiveActorConditionIcons implements ActorConditionLis
 		private void setVampirePowerIcon(int iconResource, int remaining) {
 			Context ctx = androidContext.get();
 			if (ctx == null) return;
-			int tileSize = Math.max(1, tileManager.tileSize);
-			Bitmap icon = Bitmap.createBitmap(tileSize, tileSize, Bitmap.Config.ARGB_8888);
-			Canvas canvas = new Canvas(icon);
-			Drawable vector = res.getDrawable(iconResource);
-			vector.setBounds(0, 0, tileSize, tileSize);
-			vector.draw(canvas);
 			String count = res.getString(R.string.actorcondition_icon_duration, remaining);
-			tileManager.setImageViewTile(ctx, image, icon, false, null, count);
+			tileManager.setImageViewTile(ctx, image,
+					VampireConditionIconHelper.createNativeTileBitmap(res, tileManager, iconResource),
+					false, null, count);
 		}
 
 		public void setIconAndText() {

@@ -1108,8 +1108,11 @@ public final class CombatController implements VisualEffectCompletedCallback {
 		}
 		damage -= target.getDamageResistance();
 		if (damage < 0) damage = 0;
-		if (attacker == world.model.player && VampirismController.consumeCrimsonClawsHit(controllers, world))
-			damage += VampirismController.CRIMSON_CLAWS_BONUS_DAMAGE;
+		// The flat Claws bonus is applied exactly once on a successful hit,
+		// after resistance, while consuming only that hit's saved charge.
+		boolean chargedHit = attacker == world.model.player
+				&& VampirismController.consumeCrimsonClawsHit(controllers, world);
+		damage = VampirismController.applyCrimsonClawsHitBonus(damage, chargedHit);
 		controllers.actorStatsController.removeActorHealth(target, damage);
 
 		applyAttackHitStatusEffects(attacker, target);
