@@ -47,6 +47,35 @@ public class WorldDataCounterTest {
     }
 
     @Test
+    public void crimsonClawsBonusIsResolvedOnceAndShownOnOverview() {
+        com.gpl.rpg.AndorsTrail.util.Range base = new com.gpl.rpg.AndorsTrail.util.Range(25, 21);
+        com.gpl.rpg.AndorsTrail.util.Range boosted =
+                com.gpl.rpg.AndorsTrail.controller.VampirismController.getDisplayedCrimsonClawsDamage(base, 3);
+        assertEquals(23, boosted.current);
+        assertEquals(27, boosted.max);
+        // UI must not mutate base damage; the combat resolver adds the actual +2.
+        assertEquals(21, base.current);
+        assertEquals(25, base.max);
+        com.gpl.rpg.AndorsTrail.util.Range expired =
+                com.gpl.rpg.AndorsTrail.controller.VampirismController.getDisplayedCrimsonClawsDamage(base, 0);
+        assertEquals(21, expired.current);
+        assertEquals(25, expired.max);
+        assertEquals(19, com.gpl.rpg.AndorsTrail.controller.VampirismController.applyCrimsonClawsHitBonus(17, true));
+        assertEquals(17, com.gpl.rpg.AndorsTrail.controller.VampirismController.applyCrimsonClawsHitBonus(17, false));
+    }
+
+    @Test
+    public void vampirePowerIconsUseSameCrimsonArtworkOnOverview() {
+        assertEquals(com.gpl.rpg.AndorsTrail.R.drawable.ui_icon_vampire_claws,
+                com.gpl.rpg.AndorsTrail.view.VampireConditionIconHelper.getIconResource(
+                        com.gpl.rpg.AndorsTrail.controller.VampirismController.CONDITION_CRIMSON_CLAWS));
+        assertEquals(com.gpl.rpg.AndorsTrail.R.drawable.ui_icon_vampire_senses,
+                com.gpl.rpg.AndorsTrail.view.VampireConditionIconHelper.getIconResource(
+                        com.gpl.rpg.AndorsTrail.controller.VampirismController.CONDITION_PREDATOR_SENSES));
+        assertEquals(0, com.gpl.rpg.AndorsTrail.view.VampireConditionIconHelper.getIconResource("vampire_sated"));
+    }
+
+    @Test
     public void counterPersistsAcrossSaveLoad() throws Exception {
         WorldData before = new WorldData();
         assertEquals(-1, before.getCounter("vampire_blood_power", -1));
