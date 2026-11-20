@@ -172,6 +172,7 @@ jobs:
           grep -q 'R.drawable.ui_icon_vampire_senses' "$DEST/view/VampireConditionIconHelper.java"
           grep -q 'VampireConditionIconHelper.getIconResource' "$DEST/view/ActorConditionList.java"
           grep -q 'VampireConditionIconHelper.createNativeTileBitmap' "$DEST/view/ActorConditionList.java"
+          grep -q 'public void setImageViewTile(Resources res, TextView textView, Bitmap b)' "$DEST/resource/tiles/TileManager.java"
           grep -q 'VampireConditionIconHelper.createNativeTileBitmap' "$DEST/view/DisplayActiveActorConditionIcons.java"
           grep -q 'res.getString(R.string.actorcondition_icon_duration, remaining)' "$DEST/view/DisplayActiveActorConditionIcons.java"
           ! grep -q 'new VampireConditionIconDrawable' "$DEST/view/DisplayActiveActorConditionIcons.java"
