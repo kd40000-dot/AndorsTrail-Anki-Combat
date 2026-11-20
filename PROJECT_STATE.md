@@ -296,3 +296,12 @@ Continue feature work from the latest verified `main` source and follow the sour
 - Screenshot-confirmed: the Overview `ActorConditionList` used generic actorconditions sprite IDs instead of custom vampire power icons. The new `VampireConditionIconHelper` maps only Crimson Claws and Predator's Senses to the exact `ui_icon_vampire_claws` and `ui_icon_vampire_senses` vector resources; both Overview and active HUD reuse its same native tile-size rasterizer. The generic icons for ordinary vampire and human conditions remain unchanged, and clicking a condition still opens the original info popup.
 - New unit tests verify the 23–27 display without mutating the base 21–25, the one-time damage bonus, and exact icon resource mappings. Both GitHub workflow guards enforce Overview and HUD parity and combat resolver preservation.
 - Rollback: `checkpoint/pre-vampire-overview-damage-icons-2026-11-20`. Device verification still required.
+
+### Crimson Claws displayed damage and Overview condition icons — verified APK
+
+- **Exact compiled gameplay code HEAD:** `30f7ed0f407abf018567c15e1ee035c083071757`. This includes the native `TileManager.setImageViewTile(Resources,TextView,Bitmap)` visibility fix after the first attempt failed compilation. Subsequent documentation-only commits do not change the built game.
+- **Combat build and automated unit tests:** GitHub Actions run `44690929993` **success**, debug APK artifact `14608108444`, exact compiled-source archive `14608707167`.
+- **UI Playground:** run `44690929959` **success**, same compiled code commit.
+- **APK:** `AndorsTrail-Vampire-Claws-Damage-Overview-Icons.apk`, 122,428,468 bytes. Artifact ZIP integrity and APK ZIP integrity verified (2,516 APK members); `AndroidManifest.xml` present and `jarsigner -verify` passed (expected debug signature warnings).
+- **SHA-256:** `9bc71723a108face4673bed1fcc7fffbe23054b5ad54532bb2515efa72e2b314`.
+- **On-device playtest still needed:** compare 21–25 damage with buff absent to 23–27 with Crimson Claws active; verify regular successful hit damage includes exactly +2 after armor with no double application and misses do not consume charges; check eye and claw icons in Overview are exactly the same crimson designs as in Skills/Powers and the combat HUD.
