@@ -59,5 +59,5 @@
 
 ## Recent session timeline
 
-- **2026-11-20:** User requested an ongoing GitHub handoff, updated after every project change. This file created; no gameplay code changed. Existing detailed history remains in PROJECT_STATE.md.
+- **2026-11-20:** User requested an ongoing GitHub handoff, updated after every project change. Created HANDOFF.md at [ac22176](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/ac22176eac69aba8f8fd8a19a818ee6a2dab4705); added [AGENTS.md](AGENTS.md) standing agent instructions at [fdf393d](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/fdf393d7b2990afdee4c4da07cc04e060a7c3022); linked the handoff from README at [21ed92f](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/21ed92fceb2e9c6ba415d69d8d4801ed6e611243); and updated PROJECT_STATE.md historical ledger at [7639c9f](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/7639c9f22d5ab0e7a10459476e9b0fbe91a69ccc). No gameplay code changed; last compiled gameplay remains 30f7ed0. A live background update job has **not** been created: each agent must update this file after edits.
 - **2026-11-20:** Verified Claws/Overview damage + shared vampire condition art code and successful APK build from exact code 30f7ed0. On-device testing still pending.
