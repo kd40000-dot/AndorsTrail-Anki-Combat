@@ -1,0 +1,63 @@
+# LIVE HANDOFF — Andor's Trail + Anki Combat
+
+**Start here in every new ChatGPT coding session.** This is the live, compact cross-chat status file. Read the [full chronological history](PROJECT_STATE.md) and [source/build safety rules](README.md) too. Last manually updated **2026-11-20**. GitHub main is authoritative: inspect actual HEAD and recent CI, since this document may lag an in-progress change.
+
+## One-message resume prompt
+
+> Continue my Andor's Trail + AnkiDroid project. Use connected GitHub to open https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/blob/main/HANDOFF.md and read PROJECT_STATE.md and README.md. Inspect current main HEAD, recent commits, Actions and exact compiled source. Resume from the latest verified state without losing implemented features. Update HANDOFF.md after **every change**.
+
+## Repository and build source of truth
+
+- **Canonical game repo:** [kd40000-dot/AndorsTrail-Anki-Combat](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat), **main** branch. Do not use a rollback branch as a release source. Preserve checkpoint branches for recovery.
+- **Canonical game source:** andors-trail-combat/overlay/AndorsTrail/ in this repo. The two workflows assemble that checked-out overlay onto pinned upstream Andor's Trail engine SHA **0dfa1f63ea6d944df2c6d34e641000c09d3e917e**. A previous October 15 customized overlay from Anki-Android caused severe regression; never switch back.
+- **Workflow paths:** .github/workflows/build_andors_trail_anki_combat.yml and .github/workflows/build_andors_trail_ui_playground.yml. They build APK + exact compiled source artifact; verify provenance and both workflow outcomes before claiming a release.
+- **AnkiDroid provider:** separate repo [kd40000-dot/Anki-Android](https://github.com/kd40000-dot/Anki-Android), maintained branch **chatgpt/typed-retry-andors-provider**. User uses **AnkiDroid only**, not Anki Desktop.
+- **Packages:** game **com.gpl.rpg.AndorsTrail.dev**; provider **com.ichi2.anki.retry**. Preserve Binder UID/permission contract in andors-trail-combat/README_INTEGRATION.md.
+- **Avoid regressions:** Momentum, persistent Auto Attack, AP accounting for wrong/correct Anki cards, normal flee, silent no-cards-due fallback, Vietnamese word translation, vampire mechanics, and UI/sprite additions. Never restore obsolete "no Anki cards due" toast or deliver a partial game overlay.
+
+## Last completed engineering request (2026-11-20)
+
+**User's screenshots:** Crimson Claws appeared not to increase attack damage, and the Overview condition icons showed default icons rather than the Crimson Claws and Predator's Senses artwork.
+
+**Code fix:**
+- Combat already applied **+2 flat damage after a successful hit's armor resistance**, consuming one of **3 landed-hit charges** (misses do not consume them). The Overview stat widget was displaying the underlying base range without the bonus. Now Overview shows **21–25 → 23–27** while charges remain, without modifying the underlying range or double-applying damage.
+- **Crimson Claws and Predator's Senses** actor conditions on Overview now use the same native-sized crimson claw/eye drawable assets as Skills/Powers and the in-combat status icons. Other condition artwork remains native. Countdown typography, icon dimensions and ordinary condition interactions remain native.
+- Core files: HeroinfoActivity_Stats.java, CombatController.java, VampirismController.java, ActorConditionList.java, DisplayActiveActorConditionIcons.java, VampireConditionIconHelper.java and native TextView Bitmap method on TileManager. New unit tests and workflow guards cover these behaviors.
+- **Exact compiled gameplay SHA:** [30f7ed0f407abf018567c15e1ee035c083071757](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/30f7ed0f407abf018567c15e1ee035c083071757). Later documentation-only commit [bd508ccb](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/bd508ccb10044ad188e8a39aa84f2abdb96ebba0) records validation, not new gameplay.
+- **Combat Actions run:** [44690929993](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/actions/runs/44690929993) **success** (automated tests and APK), APK artifact **14608108444**, exact compiled-source artifact **14608707167**. **UI Playground run:** [44690929959](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/actions/runs/44690929959) **success**.
+- **APK:** AndorsTrail-Vampire-Claws-Damage-Overview-Icons.apk; **122,428,468 bytes**, SHA-256 **9bc71723a108face4673bed1fcc7fffbe23054b5ad54532bb2515efa72e2b314**. Artifact ZIP, APK archive and debug signature verified; 2,516 APK ZIP members.
+- **Rollback checkpoint:** checkpoint/pre-vampire-overview-damage-icons-2026-11-20.
+- **Status distinction:** implementation completed; CI/build verified; artifact available; **NOT yet physically tested on the user's Android device**.
+
+## Other implemented behavior to retain
+
+- Integrated Anki combat with Momentum / attacks chaining and persistent Auto Attack (remains on until the user disables it). Wrong-card handling spends relevant AP without forcibly discarding every remaining action. Preserve normal Flee and silent no-card fallback.
+- Vampire daylight/outside, hunger/feed, no starvation HP loss, Blood Power up to 100, and BP meter in bottom HUD even during Anki keyboard use. Saved WorldData counters preserve compatibility.
+- Vampire Mastery rank/XP/points summary on **Overview**. Skills → **Vampire** uses native Andor's Trail skill-list and detail-dialog styling; Human skills remain intact.
+- Active Anki-gated Rank-2 powers: **Crimson Claws** costs **15 BP**, adds **+2** after resistance to each of **3 successful melee hits** (no world-round decay, nonstacking refreshed charge count). **Predator's Senses** costs **10 BP**, adds **+8 attack / +5 block chance** for **five world rounds**, and refreshes rather than stacking. Both require attack AP, a correct card spends BP, and a wrong card costs AP but not BP.
+- **Single Powers button in the former Feed slot next to Auto Attack**; no redundant separate Powers strip. **Feed** is inside the native dark/framed Powers menu. Only purchased powers appear; icons match Skills and current conditions. Claws status counts hits (3→2→1), Senses status counts rounds (5→0), in native status dimensions/text.
+- Equipment-driven sprite customization and Vietnamese translation/cloze interactions are previous work areas: inspect current sources before changing or claiming runtime confirmation.
+
+## Unresolved tests and next user-visible work
+
+1. On device, compare attack range with Claws absent (e.g. 21–25) vs active (23–27), inspect actual landed damage for exactly +2 after resistance (not doubled), and check misses/world rounds don't waste hit charges.
+2. On device, compare **Overview claw/eye icons** with skill/power picker and combat-HUD icons; check native status sizing, native countdowns, five-round Senses expiry, Feed inside Powers.
+3. Regression-test Anki correct/wrong/no-due-card paths, persistent Auto Attack, Momentum, flee, BP, feeding, and older vampire saves as needed.
+4. **Latest user task:** keep a GitHub handoff continuously refreshed so a new chat can resume. This file was added in response. There is no newer requested gameplay feature beyond the damage/icon change as of this entry.
+
+## Mandatory handoff maintenance — after EVERY change
+
+**This is a working requirement for all future assistants/agents on this project, not optional documentation.** Each code/resource/UI/test/config/build workflow modification must include a corresponding HANDOFF.md update before declaring the task complete. Update after a meaningful failed attempt or newly discovered blocker too. Prefer the **same commit/PR**; if tooling requires sequential file commits, publish the handoff before completion.
+
+- Update **Last completed engineering request** with the exact change, files, reasons and intended behavior; keep PROJECT_STATE.md as detailed append-only history.
+- Update **exact canonical gameplay source SHA**, checkpoints, workflow run outcomes and URLs, APK/source artifact IDs and verified hashes as applicable. Do not invent build provenance. Clearly separate **planned / committed / CI-built / artifact validated / user-device-tested**.
+- Update the **unresolved tests**, regression risks, user-reported screenshots and next concrete action. Do not erase unresolved issues merely because CI passed.
+- Preserve critical gameplay invariants, user preferences and known anti-regression rules. Note changed branch/purpose if temporarily working off main and whether promoted back to main.
+- Before building, inspect live main HEAD, README, this file, PROJECT_STATE.md, the game overlay and workflow source; ensure compilation does not silently pull old Anki-Android integration. Compare exact built-source archive where relevant.
+- Before any future chat claims success, independently check the source and Actions status. If actual GitHub files contradict HANDOFF.md, repair the handoff first.
+- These instructions persist in GitHub, **not** in any one ChatGPT conversation. They do **not** mean a background process will update the file when nobody is working on it. Each new work session must follow them.
+
+## Recent session timeline
+
+- **2026-11-20:** User requested an ongoing GitHub handoff, updated after every project change. This file created; no gameplay code changed. Existing detailed history remains in PROJECT_STATE.md.
+- **2026-11-20:** Verified Claws/Overview damage + shared vampire condition art code and successful APK build from exact code 30f7ed0. On-device testing still pending.
