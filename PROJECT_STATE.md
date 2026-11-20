@@ -1,6 +1,6 @@
 # Project state and cross-chat handoff
 
-Updated: 2026-11-19. Read alongside [README.md](README.md) before making changes.
+Updated: 2026-11-20. **Start with [HANDOFF.md](HANDOFF.md) for live current status**, then read this full historical record alongside [README.md](README.md) before making changes.
 
 ## Why this file exists
 
@@ -305,3 +305,10 @@ Continue feature work from the latest verified `main` source and follow the sour
 - **APK:** `AndorsTrail-Vampire-Claws-Damage-Overview-Icons.apk`, 122,428,468 bytes. Artifact ZIP integrity and APK ZIP integrity verified (2,516 APK members); `AndroidManifest.xml` present and `jarsigner -verify` passed (expected debug signature warnings).
 - **SHA-256:** `9bc71723a108face4673bed1fcc7fffbe23054b5ad54532bb2515efa72e2b314`.
 - **On-device playtest still needed:** compare 21–25 damage with buff absent to 23–27 with Crimson Claws active; verify regular successful hit damage includes exactly +2 after armor with no double application and misses do not consume charges; check eye and claw icons in Overview are exactly the same crimson designs as in Skills/Powers and the combat HUD.
+
+## 2026-11-20 — Permanent live cross-chat handoff instituted
+
+- At the user's request, root [HANDOFF.md](HANDOFF.md) is the current cross-chat starting point. It summarizes canonical repo/branch/source, last implementation, exact compiled-game commit, run and artifact IDs, rollback, unresolved device tests and a reusable new-chat prompt.
+- Root [AGENTS.md](AGENTS.md) adds standing instructions requiring the handoff to be refreshed **after every change**, including code, UI, tests, resources, workflow, build-status and meaningful blocker changes. README now links the handoff prominently.
+- This file remains the detailed historical ledger. **HANDOFF.md is the short current state; both must be read**. Changes to the handoff and documentation did not modify gameplay; newest verified compiled game SHA remains `30f7ed0f407abf018567c15e1ee035c083071757`, combat Actions run `44690929993` success, debug APK artifact `14608108444`. On-device test remains outstanding.
+- The policy governs future chat sessions using connected GitHub, not a separately scheduled background process; agents must read and update it explicitly as part of every task.
