@@ -15,7 +15,15 @@
 - **Packages:** game **com.gpl.rpg.AndorsTrail.dev**; provider **com.ichi2.anki.retry**. Preserve Binder UID/permission contract in andors-trail-combat/README_INTEGRATION.md.
 - **Avoid regressions:** Momentum, persistent Auto Attack, AP accounting for wrong/correct Anki cards, normal flee, silent no-cards-due fallback, Vietnamese word translation, vampire mechanics, and UI/sprite additions. Never restore obsolete "no Anki cards due" toast or deliver a partial game overlay.
 
-## Last completed engineering request (2026-11-20)
+## Current user-reported issue and fix (2026-11-20)
+
+- **Android screenshot:** tapping the compound **“thoả mãn”** in an Anki Vietnamese question displayed **“No offline dictionary entry.”** It means *satisfy; fulfill; meet (a requirement); be satisfied*.
+- **Diagnosis:** bundled `anki_vietnamese_compounds.txt` correctly includes `thoả mãn`, and `AnkiWordTranslator` selects that compound, but the generated offline dictionary does not guarantee a matching headword; Java NFC normalization alone does not treat **thoả** and **thỏa** as the same spelling.
+- **Source fix (committed in the same change as this note):** `tools/build_offline_anki_dictionary.py` guarantees both `thoả mãn` and `thỏa mãn` with equivalent English meanings and includes both as lexical compounds. Both APK workflows now assert the bilingual dictionary and segmentation assets contain both spellings. No runtime network service, translation UI, Anki review or game combat logic changes.
+- **Status:** source fix committed on canonical `main`; **new APK build/test and device verification pending** until current GitHub Actions are checked. Do not present the previous APK as containing the fix.
+- **Next:** wait for automatically triggered GitHub Actions to complete, check actual source hash and build artifact, download and verify APK; on Android tap both spellings, especially inside Anki question while the keyboard is visible. If CI fails inspect logs and fix before release.
+
+## Previous verified engineering request (2026-11-20)
 
 **User's screenshots:** Crimson Claws appeared not to increase attack damage, and the Overview condition icons showed default icons rather than the Crimson Claws and Predator's Senses artwork.
 
@@ -40,6 +48,7 @@
 
 ## Unresolved tests and next user-visible work
 
+0. **New screenshot bug:** install the next built APK and tap `thoả mãn` (and `thỏa mãn`) in an Anki question; expect the English gloss, not “No offline dictionary entry.” At the time of this handoff edit, newly changed source has not yet been verified in a successful APK build.
 1. On device, compare attack range with Claws absent (e.g. 21–25) vs active (23–27), inspect actual landed damage for exactly +2 after resistance (not doubled), and check misses/world rounds don't waste hit charges.
 2. On device, compare **Overview claw/eye icons** with skill/power picker and combat-HUD icons; check native status sizing, native countdowns, five-round Senses expiry, Feed inside Powers.
 3. Regression-test Anki correct/wrong/no-due-card paths, persistent Auto Attack, Momentum, flee, BP, feeding, and older vampire saves as needed.
@@ -59,5 +68,6 @@
 
 ## Recent session timeline
 
+- **2026-11-20 — tapped-word translation regression:** user screenshot showed `thoả mãn • No offline dictionary entry.` Lexical segmentation included the compound but generated vi→en dictionary did not guarantee it. Added both tone-placement spellings to the bundled dictionary builder and assertions in both workflows. **Build pending at time of commit**; previous verified release remains commit `30f7ed0` until new APK is validated.
 - **2026-11-20:** User requested an ongoing GitHub handoff, updated after every project change. Created HANDOFF.md at [ac22176](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/ac22176eac69aba8f8fd8a19a818ee6a2dab4705); added [AGENTS.md](AGENTS.md) standing agent instructions at [fdf393d](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/fdf393d7b2990afdee4c4da07cc04e060a7c3022); linked the handoff from README at [21ed92f](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/21ed92fceb2e9c6ba415d69d8d4801ed6e611243); and updated PROJECT_STATE.md historical ledger at [7639c9f](https://github.com/kd40000-dot/AndorsTrail-Anki-Combat/commit/7639c9f22d5ab0e7a10459476e9b0fbe91a69ccc). No gameplay code changed; last compiled gameplay remains 30f7ed0. A live background update job has **not** been created: each agent must update this file after edits.
 - **2026-11-20:** Verified Claws/Overview damage + shared vampire condition art code and successful APK build from exact code 30f7ed0. On-device testing still pending.

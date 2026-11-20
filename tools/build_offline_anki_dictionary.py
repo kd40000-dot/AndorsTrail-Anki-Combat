@@ -16,7 +16,7 @@ from pathlib import Path
 
 ORIGIN = "https://raw.githubusercontent.com/cer28/stardict-vnedict/96f54e16f1ed1062a4b6c817711f3b097e477e2d/compiled/"
 HEADERS = {"User-Agent": "AndorsTrail-Offline-Word-Dictionary/1.0"}
-REQUIRED = {"độc lập", "bạn", "người", "muốn", "một", "là"}
+REQUIRED = {"độc lập", "bạn", "người", "muốn", "một", "là", "thoả mãn", "thỏa mãn"}
 
 
 def read_public_data(filename):
@@ -67,6 +67,11 @@ def main(outdir):
     # game, even when a dictionary's headword conventions vary.
     common = {
         "độc lập": "independent; autonomous; self-reliant",
+        # Both Vietnamese tone-mark placement conventions occur in Anki cards.
+        # The VNTK segmenter recognizes "thoả mãn", but VNEDICT may lack
+        # this exact headword: without an explicit gloss taps return no entry.
+        "thoả mãn": "satisfy; fulfill; meet (a requirement); be satisfied",
+        "thỏa mãn": "satisfy; fulfill; meet (a requirement); be satisfied",
         # Supplements for common lexical compounds missing from some VNEDICT
         # and VNTK releases. Prefer complete compounds over syllable glosses.
         "linh hoạt": "flexible; adaptable; versatile",
@@ -130,6 +135,8 @@ def main(outdir):
             dst.write(word + "\n")
     print("Added segmentation compounds:", len(extra_compounds), flush=True)
     assert "linh hoạt" in existing_compounds | extra_compounds
+    assert "thoả mãn" in existing_compounds | extra_compounds
+    assert "thỏa mãn" in existing_compounds | extra_compounds
 
     vi_file = folder / "anki_vi_en_dictionary.tsv"
     vi_file.write_text(
