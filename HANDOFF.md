@@ -15,7 +15,17 @@
 - **Packages:** game **com.gpl.rpg.AndorsTrail.dev**; provider **com.ichi2.anki.retry**. Preserve Binder UID/permission contract in andors-trail-combat/README_INTEGRATION.md.
 - **Avoid regressions:** Momentum, persistent Auto Attack, AP accounting for wrong/correct Anki cards, normal flee, silent no-cards-due fallback, Vietnamese word translation, vampire mechanics, and UI/sprite additions. Never restore obsolete "no Anki cards due" toast or deliver a partial game overlay.
 
-## Current user-reported issue and fix (2026-11-20)
+## 2026-12-02 — AnkiDroid Retry false-positive typed answer (current external integration issue)
+
+- **User screenshot confirmed:** On an AnkiDroid Retry card asking which ADB command lists connected devices with details, partial typed `adb devices` was marked `ANKI_CORRECT` though the required answer is `adb devices -l`. This is a **provider/card-template issue**, not Andor's Trail gameplay.
+- **Diagnosed root cause:** the card's `card-retry-v2/back.html` accepted `.typeGood` with no `.typeBad` but ignored Anki's `.typeMissed` indicator for omitted characters. A matching prefix plus a missed suffix was therefore incorrectly considered correct.
+- **Fix committed in the separate AnkiDroid repository:** [kd40000-dot/Anki-Android](https://github.com/kd40000-dot/Anki-Android), branch `chatgpt/typed-retry-andors-provider`, [source change 52cea019](https://github.com/kd40000-dot/Anki-Android/commit/52cea01999526cfc225fcbe9529dcd18b6ea24ed), followed by [handoff update 5a0d6bb](https://github.com/kd40000-dot/Anki-Android/commit/5a0d6bbf7f7bdfcbcd8058dcdd57389fe803651f). Updates the card template, adds a **native comparison guard** via `TypeAnswer` (which can correct false reports from an already-installed old back template), repairs the onscreen `ANKI_CORRECT` marker to `ANKI_WRONG` in that case, and adds regression tests. First-exposure blank exemption and existing Again retry logic were preserved.
+- **Rollback:** `checkpoint/typed-retry-before-missing-character-fix-2026-12-02` in the AnkiDroid repository.
+- **Release status:** source committed, but **no new AnkiDroid APK has been confirmed built**: as checked on Dec 2, GitHub Actions reported no new workflow run for the changed provider branch (last visible successful branch run was Oct 5, commit `95d8b65`). Do not claim this is fixed on the user's installed APK or offer an old APK as containing this fix.
+- **Next:** investigate/trigger `build_typed_retry_apk.yml` on the maintained provider branch, verify new APK artifacts and actual compiled source; install on Android. Retest incomplete `adb devices` against `adb devices -l` → `ANKI_WRONG`, then full correct command → `ANKI_CORRECT`; verify eventual Again scheduling and dot display.
+- Canonical **game** repository remains unchanged by the provider fix. Latest game APK recorded above remains the Vietnamese translation fix from 2026-11-20. User previously confirmed existing vampire powers worked on device and approved continuing Milestone 4, but the provider regression currently takes priority.
+
+## Previous user-reported game issue and fix (2026-11-20)
 
 - **Android screenshot:** tapping the compound **“thoả mãn”** in an Anki Vietnamese question displayed **“No offline dictionary entry.”** It means *satisfy; fulfill; meet (a requirement); be satisfied*.
 - **Diagnosis:** bundled `anki_vietnamese_compounds.txt` correctly includes `thoả mãn`, and `AnkiWordTranslator` selects that compound, but the generated offline dictionary does not guarantee a matching headword; Java NFC normalization alone does not treat **thoả** and **thỏa** as the same spelling.
